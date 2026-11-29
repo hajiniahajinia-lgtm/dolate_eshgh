@@ -64,6 +64,10 @@
         .step-number { display:inline-flex; align-items:center; justify-content:center; width:27px; height:27px; border-radius:50%; background:#216b45; color:#fff; font-size:14px; margin-left:6px; }
         .step-copy p { margin:5px 0; font-size:14px; color:#435247; }
         .step-tip { color:#216b45 !important; font-weight:bold; }
+        .topic-types { display:grid; gap:7px; margin:11px 0; }
+        .topic-types div { padding:8px 10px; border-right:3px solid #6e9e7b; background:#f0f6f0; border-radius:6px; }
+        .topic-types strong { display:block; color:#216b45; font-size:13px; }
+        .topic-types span { display:block; color:#536358; font-size:12px; line-height:1.8; }
         .guide-note { margin-top:18px; padding:14px 16px; border-right:4px solid #d6a94b; background:#fff9e9; border-radius:8px; font-size:14px; }
         .guide-actions { margin-top:18px; }
         @media (max-width: 680px) {
@@ -118,7 +122,7 @@
 
         <section id="how-it-works" aria-labelledby="how-it-works-title">
             <h2 id="how-it-works-title">مراحل استفاده از دولت عشق</h2>
-            <p class="guide-intro">در دولت عشق، شما می‌توانید به جامعه‌های موجود بپیوندید یا در صورت نبودن جمعی متناسب با نیازتان، جامعه‌ای تازه ایجاد کنید. سپس مشارکت از یک مسئله یا نیاز واقعی آغاز می‌شود و با هم‌اندیشی، انتخاب راه‌حل و پیگیری نتیجه ادامه پیدا می‌کند. لازم نیست متخصص همه موضوعات باشید؛ تجربه، پرسش و دیدگاه سازنده هر فرد می‌تواند به کامل‌تر شدن تصمیم جمعی کمک کند.</p>
+            <p class="guide-intro">در دولت عشق، شما می‌توانید به جامعه‌های موجود بپیوندید یا در صورت نبودن جمعی متناسب با نیازتان، جامعه‌ای تازه ایجاد کنید. سپس مشارکت از یک موضوع یا نیاز واقعی آغاز می‌شود؛ موضوعی که می‌تواند قانون‌محور، اجرایی یا دانش‌محور باشد و با هم‌اندیشی، انتخاب مسیر مناسب و پیگیری نتیجه ادامه پیدا کند. لازم نیست متخصص همه موضوعات باشید؛ تجربه، پرسش و دیدگاه سازنده هر فرد می‌تواند به کامل‌تر شدن تصمیم جمعی کمک کند.</p>
 
             <div class="steps-grid">
                 <article class="step-card">
@@ -150,7 +154,13 @@
                     </div>
                     <div class="step-copy">
                         <h3><span class="step-number">۲</span>طرح یا انتخاب موضوع</h3>
-                        <p>مسئله را روشن و قابل فهم بیان کنید: چه اتفاقی افتاده، چه کسانی با آن روبه‌رو هستند و چرا رسیدگی به آن اهمیت دارد؟ اگر موضوعی مشابه وجود دارد، به گفت‌وگوی همان موضوع بپیوندید تا بحث‌ها پراکنده نشوند.</p>
+                        <p>مسئله، نیاز یا پرسش را روشن و قابل فهم بیان کنید: چه چیزی نیازمند توجه است، چه کسانی با آن روبه‌رو هستند و چرا پرداختن به آن اهمیت دارد؟ اگر موضوعی مشابه وجود دارد، به گفت‌وگوی همان موضوع بپیوندید تا بحث‌ها پراکنده نشوند.</p>
+                        <div class="topic-types" aria-label="سه گونه موضوع در دولت عشق">
+                            <div><strong>قانون‌محور</strong><span>پیشنهاد، بررسی، اصلاح یا تصویب قانون و قواعد مشترک</span></div>
+                            <div><strong>اجرایی</strong><span>اقدام عملی، حل مسئله، اجرای برنامه یا پیشبرد یک پروژه</span></div>
+                            <div><strong>دانش‌محور</strong><span>پژوهش، آموزش، گردآوری اطلاعات و تبادل تجربه و دانش</span></div>
+                        </div>
+                        <p class="step-tip">موضوع فقط برای قانون‌گذاری نیست؛ هر نیاز عملی یا پرسش دانشی نیز می‌تواند نقطه شروع مشارکت باشد.</p>
                         <p class="step-tip">موضوع خوب، مسئله را دقیق و بی‌طرفانه توضیح می‌دهد.</p>
                     </div>
                 </article>
