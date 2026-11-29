@@ -36,6 +36,43 @@ if ($topic_id <= 0 || $community_id <= 0) {
     exit("موضوع یا جامعه نامعتبر است.");
 }
 
+// فقط موضوع بازِ متعلق به همین جامعه و فقط با مشارکت عضو همان جامعه قابل تغییر است.
+$topic_check = $conn->prepare("
+    SELECT id FROM topics
+    WHERE id = ? AND community_id = ? AND closed = 0
+    LIMIT 1
+");
+if (!$topic_check) {
+    http_response_code(500);
+    exit("امکان بررسی موضوع وجود ندارد.");
+}
+$topic_check->bind_param("ii", $topic_id, $community_id);
+$topic_check->execute();
+$valid_topic = $topic_check->get_result()->fetch_assoc();
+$topic_check->close();
+if (!$valid_topic) {
+    http_response_code(403);
+    exit("موضوع باز و متعلق به این جامعه پیدا نشد.");
+}
+
+$member_check = $conn->prepare("
+    SELECT 1 FROM community_members
+    WHERE community_id = ? AND user_id = ?
+    LIMIT 1
+");
+if (!$member_check) {
+    http_response_code(500);
+    exit("امکان بررسی عضویت وجود ندارد.");
+}
+$member_check->bind_param("ii", $community_id, $user_id);
+$member_check->execute();
+$is_member = (bool)$member_check->get_result()->fetch_row();
+$member_check->close();
+if (!$is_member) {
+    http_response_code(403);
+    exit("فقط اعضای همان جامعه می‌توانند فوریت موضوع را پیشنهاد دهند.");
+}
+
 // ثبت فوریت کاربر با نام ستون واقعی جدول هاست: urgency_units
 $save_vote = $conn->prepare("
     INSERT INTO topic_urgency_votes (topic_id, user_id, urgency_units)
