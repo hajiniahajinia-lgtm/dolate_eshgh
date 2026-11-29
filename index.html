@@ -22,7 +22,7 @@
         }
         header h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 40px); }
         header p { margin: 0 auto; max-width: 720px; font-size: 17px; }
-        main { width: min(900px, calc(100% - 28px)); margin: 26px auto; }
+        main { width: min(1000px, calc(100% - 28px)); margin: 26px auto; }
         section {
             background: #fff;
             border: 1px solid #e0e9df;
@@ -44,7 +44,29 @@
         .primary { background: #216b45; color: #fff; }
         .secondary { background: #fff; color: #216b45; }
         footer { text-align: center; color: #647267; padding: 8px 16px 24px; font-size: 13px; }
-        @media (max-width: 480px) {
+        .header-search { display:inline-flex; align-items:center; justify-content:center; margin-top:16px; padding:8px 18px; border-radius:8px; background:#fff; color:#216b45; text-decoration:none; font-weight:bold; }
+        .header-search:focus, .button:focus { outline:3px solid #f2c94c; outline-offset:3px; }
+
+        /* راهنمای تصویری مراحل استفاده */
+        .guide-intro { color:#536358; max-width:820px; margin:0 0 20px; }
+        .steps-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+        .step-card {
+            display:grid; grid-template-columns: minmax(115px, 34%) 1fr; gap:16px;
+            align-items:center; padding:16px; border:1px solid #e2ebe2;
+            border-radius:12px; background:#fbfdfb; min-width:0;
+        }
+        .step-art {
+            width:100%; min-height:132px; display:flex; align-items:center; justify-content:center;
+            border-radius:10px; background:#edf5ee; padding:10px;
+        }
+        .step-art svg { width:100%; max-width:150px; height:auto; display:block; }
+        .step-copy h3 { margin:0 0 5px; color:#216b45; font-size:18px; }
+        .step-number { display:inline-flex; align-items:center; justify-content:center; width:27px; height:27px; border-radius:50%; background:#216b45; color:#fff; font-size:14px; margin-left:6px; }
+        .step-copy p { margin:5px 0; font-size:14px; color:#435247; }
+        .step-tip { color:#216b45 !important; font-weight:bold; }
+        .guide-note { margin-top:18px; padding:14px 16px; border-right:4px solid #d6a94b; background:#fff9e9; border-radius:8px; font-size:14px; }
+        .guide-actions { margin-top:18px; }
+        @media (max-width: 680px) {
             header { padding: 30px 16px 26px; }
             header p { font-size: 15px; }
             main { width: calc(100% - 20px); margin: 16px auto; }
@@ -52,10 +74,17 @@
             h2 { font-size: 20px; }
             .actions { flex-direction: column; }
             .button { text-align: center; width: 100%; padding: 12px 16px; }
+            .steps-grid { grid-template-columns:1fr; gap:12px; }
+            .step-card { grid-template-columns:105px 1fr; gap:12px; padding:12px; }
+            .step-art { min-height:112px; padding:7px; }
+            .step-copy h3 { font-size:16px; }
+            .step-copy p { font-size:13px; }
         }
-            .header-search { display:inline-flex; align-items:center; justify-content:center; margin-top:16px; padding:8px 18px; border-radius:8px; background:#fff; color:#216b45; text-decoration:none; font-weight:bold; }
-        .header-search:focus { outline:3px solid #f2c94c; outline-offset:3px; }
-</style>
+        @media (max-width:360px) {
+            .step-card { grid-template-columns:1fr; }
+            .step-art { min-height:105px; }
+        }
+    </style>
 </head>
 <body>
     <header>
@@ -85,6 +114,118 @@
         <section>
             <h2>هدف ما</h2>
             <p>هدف، فراهم‌کردن بستری روشن و ساده برای مشارکت آگاهانه و تصمیم‌گیری جمعی است؛ بستری که در آن ایده‌ها و راه‌حل‌ها اهمیت دارند و هوش مصنوعی می‌تواند ابزار کمکی انسان‌ها باشد، نه جایگزین مشارکت و ارادهٔ آن‌ها.</p>
+        </section>
+
+        <section id="how-it-works" aria-labelledby="how-it-works-title">
+            <h2 id="how-it-works-title">مراحل استفاده از دولت عشق</h2>
+            <p class="guide-intro">در دولت عشق، مشارکت از یک مسئله یا نیاز واقعی آغاز می‌شود و با هم‌اندیشی، انتخاب راه‌حل و پیگیری نتیجه ادامه پیدا می‌کند. لازم نیست متخصص همه موضوعات باشید؛ تجربه، پرسش و دیدگاه سازنده هر فرد می‌تواند به کامل‌تر شدن تصمیم جمعی کمک کند.</p>
+
+            <div class="steps-grid">
+                <article class="step-card">
+                    <div class="step-art">
+                        <svg viewBox="0 0 160 130" role="img" aria-label="تصویر نمادین پیوستن افراد به یک جامعه">
+                            <circle cx="80" cy="27" r="15" fill="#d9a66d"/><circle cx="43" cy="43" r="12" fill="#7fae8a"/><circle cx="117" cy="43" r="12" fill="#7fae8a"/>
+                            <path d="M53 91c0-20 11-31 27-31s27 11 27 31v8H53z" fill="#216b45"/>
+                            <path d="M18 98c0-17 9-27 25-27 8 0 14 3 18 9-5 8-7 17-7 27H18zM99 80c4-6 10-9 18-9 16 0 25 10 25 27v9h-36c0-10-2-19-7-27z" fill="#8bb99a"/>
+                            <path d="M80 5v-2M29 20l-5-5M131 20l5-5" stroke="#c28c43" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M63 111h34" stroke="#c28c43" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="step-copy">
+                        <h3><span class="step-number">۱</span>آشنایی و انتخاب جامعه</h3>
+                        <p>ابتدا جامعه‌ای را پیدا کنید که موضوع آن با علاقه، تجربه یا دغدغه شما ارتباط دارد. معرفی و گفت‌وگوهای آن جامعه را بخوانید و با هدف و قواعدش آشنا شوید.</p>
+                        <p class="step-tip">نقطه شروع: انتخاب یک جمع هم‌موضوع و هم‌دل</p>
+                    </div>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-art">
+                        <svg viewBox="0 0 160 130" role="img" aria-label="تصویر نمادین طرح یک موضوع">
+                            <path d="M25 20h82l25 25v68H25z" fill="#fff" stroke="#6e9e7b" stroke-width="4" stroke-linejoin="round"/>
+                            <path d="M107 20v26h25" fill="#e1efe3" stroke="#6e9e7b" stroke-width="4" stroke-linejoin="round"/>
+                            <path d="M45 58h55M45 73h55M45 88h38" stroke="#9abda1" stroke-width="5" stroke-linecap="round"/>
+                            <circle cx="112" cy="94" r="22" fill="#d9a66d"/><path d="M112 82v15M112 105v1" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="step-copy">
+                        <h3><span class="step-number">۲</span>طرح یا انتخاب موضوع</h3>
+                        <p>مسئله را روشن و قابل فهم بیان کنید: چه اتفاقی افتاده، چه کسانی با آن روبه‌رو هستند و چرا رسیدگی به آن اهمیت دارد؟ اگر موضوعی مشابه وجود دارد، به گفت‌وگوی همان موضوع بپیوندید تا بحث‌ها پراکنده نشوند.</p>
+                        <p class="step-tip">موضوع خوب، مسئله را دقیق و بی‌طرفانه توضیح می‌دهد.</p>
+                    </div>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-art">
+                        <svg viewBox="0 0 160 130" role="img" aria-label="تصویر نمادین شکل‌گیری و ثبت ایده">
+                            <path d="M80 12c-22 0-38 16-38 36 0 14 8 24 18 33 5 5 7 11 7 17h26c0-6 2-12 7-17 10-9 18-19 18-33 0-20-16-36-38-36z" fill="#f3cf83" stroke="#b88b43" stroke-width="4"/>
+                            <path d="M66 100h28M69 110h22" stroke="#216b45" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M80 31v29M67 47l13 13 13-13" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M28 34l-9-5M132 34l9-5M80 3V0" stroke="#d3a34f" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="step-copy">
+                        <h3><span class="step-number">۳</span>ارائه ایده و راه‌حل</h3>
+                        <p>برای موضوع، پیشنهاد مشخصی بنویسید. توضیح دهید راه‌حل چگونه کار می‌کند، چه فایده‌ای دارد، اجرای آن به چه امکاناتی نیازمند است و چه دشواری‌ها یا پیامدهایی ممکن است داشته باشد. اگر راه‌حل جایگزینی دارید، آن را نیز مطرح کنید.</p>
+                        <p class="step-tip">ایده قابل بررسی، روشن، مستدل و تا حد امکان اجرایی است.</p>
+                    </div>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-art">
+                        <svg viewBox="0 0 160 130" role="img" aria-label="تصویر نمادین گفت‌وگو و هم‌اندیشی">
+                            <path d="M18 24h78a12 12 0 0 1 12 12v34a12 12 0 0 1-12 12H54L34 97V82h-4a12 12 0 0 1-12-12z" fill="#dcebe0" stroke="#6e9e7b" stroke-width="4"/>
+                            <path d="M63 54h78a12 12 0 0 1 12 12v30a12 12 0 0 1-12 12h-4v12l-18-12H63a12 12 0 0 1-12-12V66a12 12 0 0 1 12-12z" fill="#fff" stroke="#c28c43" stroke-width="4"/>
+                            <path d="M37 46h39M37 59h26M72 76h55M72 89h42" stroke="#7ca889" stroke-width="5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="step-copy">
+                        <h3><span class="step-number">۴</span>گفت‌وگو، نقد و تکمیل</h3>
+                        <p>اعضا پرسش می‌پرسند، تجربه و اطلاعات مرتبط را به اشتراک می‌گذارند و نقاط قوت و ضعف پیشنهادها را بررسی می‌کنند. نقد باید متوجه ایده باشد، نه شخصیت افراد. پیشنهاددهنده نیز می‌تواند ایده خود را با دریافت بازخورد اصلاح کند.</p>
+                        <p class="step-tip">هدف گفت‌وگو، فهم بهتر و بهتر کردن پیشنهادهاست.</p>
+                    </div>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-art">
+                        <svg viewBox="0 0 160 130" role="img" aria-label="تصویر نمادین رأی‌گیری جمعی">
+                            <rect x="30" y="18" width="100" height="96" rx="9" fill="#fff" stroke="#6e9e7b" stroke-width="4"/>
+                            <path d="M48 43h60M48 62h60M48 81h35" stroke="#a8c6ad" stroke-width="5" stroke-linecap="round"/>
+                            <circle cx="110" cy="88" r="22" fill="#216b45"/>
+                            <path d="M99 88l8 8 15-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="step-copy">
+                        <h3><span class="step-number">۵</span>بررسی نهایی و رأی‌گیری</h3>
+                        <p>پس از آنکه موضوع و پیشنهادها به اندازه کافی بررسی شدند، اعضا می‌توانند با توجه به توضیحات، شواهد و پیامدهای هر گزینه تصمیم بگیرند. رأی باید آگاهانه و بدون فشار باشد؛ نتیجه رأی و مبنای تصمیم جمعی نیز باید روشن بماند.</p>
+                        <p class="step-tip">رأی‌گیری جای گفت‌وگوی آگاهانه را نمی‌گیرد؛ ادامه آن است.</p>
+                    </div>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-art">
+                        <svg viewBox="0 0 160 130" role="img" aria-label="تصویر نمادین اجرای تصمیم و پیگیری نتیجه">
+                            <path d="M25 102h110" stroke="#9abda1" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M39 98V72h22v26M69 98V52h22v46M99 98V30h22v68" fill="#dcebe0" stroke="#6e9e7b" stroke-width="4" stroke-linejoin="round"/>
+                            <path d="M34 42l25-17 22 8 31-20" fill="none" stroke="#c28c43" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M103 13h10v10" fill="none" stroke="#c28c43" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="step-copy">
+                        <h3><span class="step-number">۶</span>اجرا، گزارش و پیگیری</h3>
+                        <p>پس از تصمیم، کارهای لازم و مسئولیت‌ها باید تا حد امکان مشخص شوند. پیشرفت، موانع و نتیجه کار را دنبال کنید و گزارش‌ها را در اختیار اعضا بگذارید. اگر نتیجه با انتظار فاصله داشت، می‌توان موضوع را دوباره بررسی و راه‌حل را اصلاح کرد.</p>
+                        <p class="step-tip">مشارکت با رأی پایان نمی‌یابد؛ نتیجه باید پیگیری شود.</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="guide-note">
+                <strong>یک اصل مهم در دولت عشق:</strong>
+                اگر موضوع به تدوین یا اصلاح یک قاعده و قانون مربوط باشد، مسیر آن جدا از مشارکت جمعی نیست؛ مسئله ابتدا به‌صورت موضوع مطرح می‌شود، سپس ایده‌ها بررسی و درباره آن‌ها گفت‌وگو و رأی‌گیری می‌شود. به این ترتیب، منشأ پیشنهاد، دیدگاه‌ها و روند تصمیم‌گیری قابل پیگیری می‌ماند.
+            </div>
+            <div class="actions guide-actions">
+                <a class="button primary" href="guest_communities.php">مشاهده جامعه‌ها و شروع آشنایی</a>
+                <a class="button secondary" href="register.php">برای مشارکت حساب بسازید</a>
+            </div>
         </section>
     </main>
 
