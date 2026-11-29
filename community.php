@@ -1477,7 +1477,7 @@ try {
       <div class="topic-field-hint"><span>این انتخاب فقط پیشنهاد است؛ تا زمانی که جامعه آن را تأیید نکند، هیچ وزن تخصصی به رأی‌ها اضافه نمی‌شود.</span></div>
       <label for="topic-intent-select" style="display:block;margin-top:8px;font-size:13px;">نوع موضوع <span style="color:#b42318;">*</span></label>
       <select id="topic-intent-select" name="topic_intent" required>
-        <option value="decision" selected>تصمیم‌گیری؛ برای انتخاب راه‌حل یا اقدام جمعی</option>
+        <option value="decision" selected>اجرایی؛ برای انتخاب راه‌حل، اقدام جمعی، اجرای برنامه یا پیشبرد پروژه</option>
         <option value="knowledge">دانش‌محور؛ برای شناخت مسئله، بررسی شواهد و تولید دانش</option>
         <option value="law">قانون‌گذاری؛ برای پیشنهاد و بررسی یک قاعدهٔ الزام‌آور</option>
       </select>
@@ -1562,7 +1562,7 @@ $topics_count = (int)$topics_count_res['cnt'];
   <select id="topic-intent-filter" name="topic_intent" onchange="this.form.submit()" style="flex:1;min-width:180px;max-width:360px;margin:0;">
     <option value=""<?= $topic_intent_filter === '' ? ' selected' : '' ?>>همهٔ مسیرها</option>
     <option value="knowledge"<?= $topic_intent_filter === 'knowledge' ? ' selected' : '' ?>>دانش‌محور</option>
-    <option value="decision"<?= $topic_intent_filter === 'decision' ? ' selected' : '' ?>>تصمیم‌گیری</option>
+    <option value="decision"<?= $topic_intent_filter === 'decision' ? ' selected' : '' ?>>اجرایی</option>
     <option value="law"<?= $topic_intent_filter === 'law' ? ' selected' : '' ?>>قانون‌گذاری</option>
   </select>
   <label for="topic-category-filter" style="font-size:13px;font-weight:bold;">دسته:</label>
