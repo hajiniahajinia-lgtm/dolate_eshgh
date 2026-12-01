@@ -9,6 +9,7 @@ on:
       - index.html
       - introduction.html
       - about.html
+      - governance.html
       - profile.php
       - create_community_page.php
   workflow_dispatch:
