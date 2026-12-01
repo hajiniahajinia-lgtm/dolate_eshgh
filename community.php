@@ -1656,7 +1656,7 @@ usort($topic_sections['new']['items'], static function ($a, $b) {
     return (strtotime((string)$b['created_at']) ?: 0) <=> (strtotime((string)$a['created_at']) ?: 0);
 });
 
-foreach ($topic_sections as $topic_section):
+foreach ($topic_sections as $topic_section_key => $topic_section):
     if (empty($topic_section['items'])) continue;
 ?>
     <section class="community-topic-section">
