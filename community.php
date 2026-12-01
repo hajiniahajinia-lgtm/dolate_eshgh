@@ -1585,9 +1585,10 @@ $topics_count = (int)$topics_count_res['cnt'];
   <span class="community-topic-sortbar-label">نحوهٔ نمایش موضوعات:</span>
   <button type="button" class="community-topic-sort-button" data-topic-sort="priority" aria-pressed="true">⭐ اولویت کاربران</button>
   <button type="button" class="community-topic-sort-button" data-topic-sort="urgency" aria-pressed="false">⏱ فوریت</button>
-importance duplicate button  <button type="button" class="community-topic-sort-button" data-topic-sort="freshness" aria-pressed="false">🆕 تازگی</button>
+  <button type="button" class="community-topic-sort-button" data-topic-sort="importance" aria-pressed="false">⚖️ اهمیت</button>
+  <button type="button" class="community-topic-sort-button" data-topic-sort="freshness" aria-pressed="false">🆕 تازگی</button>
 </div>
-<p class="community-topic-sort-note">اولویت کاربران بر اساس مجموع انتخاب‌های واقعی ⭐ اعضا مرتب می‌شود. فوریت بر اساس زمان تعیین‌شده برای رسیدگی و تازگی بر اساس زمان ثبت موضوع است. هیچ موضوعی به‌دلیل اولویت یا مشارکت کم حذف نمی‌شود.</p>
+<p class="community-topic-sort-note">اولویت کاربران بر اساس مجموع انتخاب‌های واقعی ⭐ اعضا مرتب می‌شود. فوریت بر اساس نزدیک‌تر بودن مهلت رسیدگی است. اهمیت از مجموع امتیاز نسبی اولویت کاربران و فوریت به دست می‌آید؛ برای جمع منصفانهٔ این دو معیار با مقیاس متفاوت، رتبهٔ نسبی هرکدام محاسبه می‌شود. تازگی بر اساس زمان ثبت موضوع است. هیچ موضوعی به‌دلیل اولویت یا مشارکت کم حذف نمی‌شود.</p>
 <?php
 $topic_sql = "
     SELECT t.*, tc.name AS category_name,
@@ -2524,6 +2525,19 @@ document.addEventListener('DOMContentLoaded', function () {
       sorted.sort((a, b) => deadline(a) - deadline(b) || priority(b) - priority(a) || created(b) - created(a));
     } else if (mode === 'priority') {
       sorted.sort((a, b) => priority(b) - priority(a) || created(b) - created(a));
+    } else if (mode === 'importance') {
+      // جمع امتیاز نسبی اولویت و فوریت؛ اولویت بیشتر و مهلت نزدیک‌تر امتیاز بالاتری می‌گیرند.
+      const priorityRanks = rankMap(cards, priority, true);
+      const urgencyRanks = rankMap(cards, deadline, false);
+      const importanceScore = card =>
+        (1 - (priorityRanks.get(card) || 0)) +
+        (1 - (urgencyRanks.get(card) || 0));
+      sorted.sort((a, b) =>
+        importanceScore(b) - importanceScore(a) ||
+        priority(b) - priority(a) ||
+        deadline(a) - deadline(b) ||
+        created(b) - created(a)
+      );
     } else if (mode === 'freshness') {
       sorted.sort((a, b) => created(b) - created(a) || priority(b) - priority(a));
     } else {
