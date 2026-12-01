@@ -285,6 +285,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <a href="knowledge_library.php">📚 کتابخانه دانش جمعی</a>
 <a href="expertise.php">🎓 شایستگی تخصصی</a>
 <a href="stats.php">📊 آمار سامانه</a>
+<a href="create_community_page.php">➕ ایجاد جامعه</a>
 <button type="button" class="edit" onclick="toggleEditForm()">✏️ تکمیل و ویرایش پروفایل</button>
 
 <details class="profile-communities-menu" id="profile-communities-menu">
@@ -717,66 +718,6 @@ $is_child = !empty($nc['parent_community_id']);
 
 </details>
 
-<details class="community-management" id="create-community" <?= isset($_GET['create_community']) ? 'open' : '' ?>>
-<summary>➕ ایجاد جامعه</summary>
-
-<!-- ایجاد جامعه جدید -->
-<div class="box">
-<h3>ایجاد جامعه جدید</h3>
-<div class="community-creation-guidance" style="background:#f1f7f4;border:1px solid #b9d8c8;border-right:4px solid #25845a;border-radius:10px;padding:14px 16px;margin:12px 0 18px;line-height:2;color:#23372d;">
-<strong style="display:block;font-size:16px;margin-bottom:8px;">پیش از ایجاد جامعه، لطفاً این اصول را بخوانید</strong>
-<p>در دولت عشق دو نوع جامعه می‌تواند شکل بگیرد و تشخیص تفاوت آن‌ها هنگام ایجاد جامعه اهمیت دارد:</p>
-<p><strong>۱. جامعه‌های متناظر با جامعه‌های واقعی:</strong> مانند کشور، شهر، روستا، محله، محل کار، دانشگاه یا یک سازمان مشخص. برای هر جامعه واقعی باید فقط یک جامعه رسمی و متناظر در سامانه وجود داشته باشد. بنابراین پیش از ایجاد چنین جامعه‌ای، بررسی کنید که جامعه‌ای با همان هویت و محدوده قبلاً ایجاد نشده باشد. ایجاد جامعه موازی برای همان کشور، شهر یا اجتماع، صرفاً به دلیل اختلاف‌نظر، نارضایتی از مدیران یا نتیجه یک رأی‌گیری، با اصل یگانگی جامعه سازگار نیست.</p>
-<p><strong>۲. جامعه‌های مستقلِ دیجیتال:</strong> مانند انجمن علمی، گروه پژوهشی، جامعه دانش‌محور یا جمعی با هدف علمی، فرهنگی، هنری و تخصصی مشترک. برای ایجاد این نوع جامعه لازم نیست اجتماع مشابهی از قبل در جهان بیرون وجود داشته باشد؛ افراد می‌توانند در خود دولت عشق با هدف و موضوعی روشن گرد هم آیند.</p>
-<p><strong>نکته مهم:</strong> تشکیل جامعه مستقل دیجیتال آزاد است، اما نباید آن را به‌عنوان جامعه رسمی موازیِ یک جامعه واقعی موجود معرفی کرد. برای مثال، می‌توان یک انجمن علمی درباره ایران ایجاد کرد، اما ایجاد جامعه‌ای دیگر با ادعای نمایندگی رسمی همان کشور، صرفاً به دلیل اختلاف با جامعه رسمی آن، با اصل یگانگی جامعه‌های واقعی سازگار نیست.</p>
-<p>جامعه متعلق به سازنده یا مدیر آن نیست. اعضای واجد شرایط باید فرصت عادلانه عضویت، بیان دیدگاه، ارائه پیشنهاد، مشارکت در تصمیم‌گیری و نظارت داشته باشند. اختلاف‌ها نیز باید تا حد امکان در همان بستر مشترک و از راه گفت‌وگو، پیشنهاد، رأی‌گیری و اصلاح مدیریت پیگیری شوند.</p>
-<p style="margin-bottom:0;"><strong>لطفاً هنگام انتخاب «نوع جامعه» و نوشتن «وظایف و رویکردها»، روشن کنید جامعه‌ای که ایجاد می‌کنید متناظر با کدام اجتماع واقعی است یا با چه موضوع و هدف مستقلی در فضای دیجیتال شکل می‌گیرد.</strong></p>
-</div>
-<form action="create_community.php" method="post">
-<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($community_hierarchy_csrf, ENT_QUOTES, 'UTF-8') ?>">
-<label>نام جامعه*</label>
-<input type="text" name="community_name" required>
-
-<label>نوع جامعه*</label>
-<select name="community_type" id="communityType" required>
-    <option value="کشور">کشور</option>
-    <option value="شهر">شهر</option>
-    <option value="روستا یا منطقه">روستا یا منطقه</option>
-    <option value="کارخانه یا محل کار">کارخانه یا محل کار</option>
-    <option value="دانشگاه یا مرکز آموزشی">دانشگاه یا مرکز آموزشی</option>
-    <option value="سازمان یا نهاد">سازمان یا نهاد</option>
-    <option value="گروه با هدف مشترک" selected>گروه با هدف مشترک</option>
-    <option value="سایر">سایر</option>
-</select>
-<input type="text" name="community_type_custom" id="communityTypeCustom" maxlength="100" placeholder="نوع جامعه را بنویسید" style="display:none;margin-top:8px;">
-
-<label>وظایف و رویکردها*</label>
-<textarea name="community_approach" required></textarea>
-
-<label>
-<input type="checkbox" name="join_now" value="1"> همین الان عضو شوم
-</label>
-
-<button type="submit">✅ ایجاد جامعه</button>
-</form>
-<script>
-(function () {
-    const typeSelect = document.getElementById('communityType');
-    const customType = document.getElementById('communityTypeCustom');
-    if (!typeSelect || !customType) return;
-    function updateCustomType() {
-        const isOther = typeSelect.value === 'سایر';
-        customType.style.display = isOther ? 'block' : 'none';
-        customType.required = isOther;
-        if (!isOther) customType.value = '';
-    }
-    typeSelect.addEventListener('change', updateCustomType);
-    updateCustomType();
-})();
-</script>
-</div>
-</details>
-
 <div style="text-align:center;margin-top:20px;">
 <a href="logout.php">🚪 خروج از حساب</a>
 </div>
@@ -786,7 +727,7 @@ $is_child = !empty($nc['parent_community_id']);
 document.addEventListener('DOMContentLoaded', function () {
     const menu = document.querySelector('.profile-quick-menu-items');
     if (!menu) return;
-    ['join-community', 'create-community'].forEach(function (id) {
+    ['join-community'].forEach(function (id) {
         const section = document.getElementById(id);
         if (section) menu.appendChild(section);
     });
