@@ -9,6 +9,7 @@ on:
       - index.html
       - introduction.html
       - about.html
+      - profile.php
   workflow_dispatch:
     inputs:
       deploy_all:
