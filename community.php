@@ -1585,6 +1585,14 @@ $topics_count = (int)$topics_count_res['cnt'];
       </option>
     <?php endforeach; ?>
   </select>
+  <div class="community-topic-sortbar" role="group" aria-label="مرتب‌سازی موضوعات">
+    <span class="community-topic-sortbar-label">مرتب‌سازی موضوعات:</span>
+    <button type="button" class="community-topic-sort-button" data-topic-sort="priority" aria-pressed="true">⭐ اولویت موضوع</button>
+    <button type="button" class="community-topic-sort-button" data-topic-sort="urgency" aria-pressed="false">⏱ فوریت</button>
+    <button type="button" class="community-topic-sort-button" data-topic-sort="importance" aria-pressed="false">⚖️ اهمیت</button>
+    <button type="button" class="community-topic-sort-button" data-topic-sort="freshness" aria-pressed="false">🆕 تازگی</button>
+  </div>
+  <p class="community-topic-sort-note" style="width:100%;margin:0 0 4px;">ترتیب موضوعات در دسته‌های نمایش‌داده‌شده تغییر می‌کند؛ هیچ موضوعی حذف نمی‌شود.</p>
 </form>
 
 <?php
@@ -1659,14 +1667,6 @@ foreach ($topic_sections as $topic_section_key => $topic_section):
 ?>
     <section class="community-topic-section">
       <h4 class="community-topic-section-title"><?= htmlspecialchars($topic_section['title'], ENT_QUOTES, 'UTF-8') ?> (<?= count($topic_section['items']) ?>)</h4>
-      <div class="community-topic-sortbar" role="group" aria-label="مرتب‌سازی موضوعات این دسته">
-        <span class="community-topic-sortbar-label">مرتب‌سازی همین دسته:</span>
-        <button type="button" class="community-topic-sort-button" data-topic-sort="priority" aria-pressed="true">⭐ اولویت موضوع</button>
-        <button type="button" class="community-topic-sort-button" data-topic-sort="urgency" aria-pressed="false">⏱ فوریت</button>
-        <button type="button" class="community-topic-sort-button" data-topic-sort="importance" aria-pressed="false">⚖️ اهمیت</button>
-        <button type="button" class="community-topic-sort-button" data-topic-sort="freshness" aria-pressed="false">🆕 تازگی</button>
-      </div>
-      <p class="community-topic-sort-note">این دکمه‌ها فقط ترتیب موضوعات همین دسته را تغییر می‌دهند؛ هیچ موضوعی حذف نمی‌شود.</p>
       <?php foreach ($topic_section['items'] as $t2): ?>
 <?php
   $tid = $t2['id'];
@@ -2487,10 +2487,11 @@ el.addEventListener('mouseleave', function(){
 </script>
 
 <script>
-// دکمه‌های مرتب‌سازی درون هر دسته قرار دارند و فقط همان دسته را مرتب می‌کنند.
+// کنترل‌های مرتب‌سازی درون پنل فیلد «دسته» قرار دارند؛ ترتیب هر دسته جداگانه حفظ می‌شود.
 document.addEventListener('DOMContentLoaded', function () {
   const wrapper = document.getElementById('topics-wrapper');
-  if (!wrapper) return;
+  const sortbar = document.querySelector('.community-topic-sortbar');
+  if (!wrapper || !sortbar) return;
 
   const sections = Array.from(wrapper.querySelectorAll('.community-topic-section'));
   const number = (card, key, fallback) => {
@@ -2503,17 +2504,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const value = number(card, 'topicDeadline', 0);
     return value > 0 ? value : Number.POSITIVE_INFINITY;
   };
-
   function rankMap(items, metric, descending) {
     const sorted = items.slice().sort((a, b) => {
       const diff = metric(a) - metric(b);
       return descending ? -diff : diff;
     });
     const ranks = new Map();
-    if (sorted.length <= 1) {
-      sorted.forEach(card => ranks.set(card, 0));
-      return ranks;
-    }
+    if (sorted.length <= 1) { sorted.forEach(card => ranks.set(card, 0)); return ranks; }
     let start = 0;
     while (start < sorted.length) {
       let end = start;
@@ -2525,7 +2522,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     return ranks;
   }
-
   function sortCategory(section, mode) {
     const cards = Array.from(section.querySelectorAll('.community-topic-item'));
     if (!cards.length) return;
@@ -2538,34 +2534,23 @@ document.addEventListener('DOMContentLoaded', function () {
       const priorityRanks = rankMap(cards, priority, true);
       const cardsWithDeadline = cards.filter(card => deadline(card) !== Number.POSITIVE_INFINITY);
       const urgencyRanks = rankMap(cardsWithDeadline, deadline, false);
-      const importanceScore = card =>
-        (1 - (priorityRanks.get(card) || 0)) +
-        (urgencyRanks.has(card) ? 1 - urgencyRanks.get(card) : 0);
-      sorted.sort((a, b) =>
-        importanceScore(b) - importanceScore(a) ||
-        priority(b) - priority(a) ||
-        deadline(a) - deadline(b) ||
-        created(b) - created(a)
-      );
+      const importanceScore = card => (1 - (priorityRanks.get(card) || 0)) + (urgencyRanks.has(card) ? 1 - urgencyRanks.get(card) : 0);
+      sorted.sort((a, b) => importanceScore(b) - importanceScore(a) || priority(b) - priority(a) || deadline(a) - deadline(b) || created(b) - created(a));
     } else if (mode === 'freshness') {
       sorted.sort((a, b) => created(b) - created(a) || priority(b) - priority(a));
     }
     sorted.forEach(card => section.appendChild(card));
-    section.querySelectorAll('.community-topic-sort-button').forEach(button => {
+  }
+  function applySort(mode) {
+    sections.forEach(section => sortCategory(section, mode));
+    sortbar.querySelectorAll('[data-topic-sort]').forEach(button => {
       button.setAttribute('aria-pressed', button.dataset.topicSort === mode ? 'true' : 'false');
     });
   }
-
-  sections.forEach(section => {
-    const sortbar = section.querySelector('.community-topic-sortbar');
-    if (!sortbar) return;
-    sortbar.querySelectorAll('[data-topic-sort]').forEach(button => {
-      button.addEventListener('click', function () {
-        sortCategory(section, this.dataset.topicSort || 'priority');
-      });
-    });
-    sortCategory(section, 'priority');
+  sortbar.querySelectorAll('[data-topic-sort]').forEach(button => {
+    button.addEventListener('click', function () { applySort(this.dataset.topicSort || 'priority'); });
   });
+  applySort('priority');
 });
 </script>
 
