@@ -1588,7 +1588,7 @@ $topics_count = (int)$topics_count_res['cnt'];
   <button type="button" class="community-topic-sort-button" data-topic-sort="importance" aria-pressed="false">⚖️ اهمیت</button>
   <button type="button" class="community-topic-sort-button" data-topic-sort="freshness" aria-pressed="false">🆕 تازگی</button>
 </div>
-<p class="community-topic-sort-note">اولویت موضوع بر اساس مجموع انتخاب‌های واقعی ⭐ ثبت‌شده برای آن مرتب می‌شود. فوریت بر اساس نزدیک‌تر بودن مهلت رسیدگی است. اهمیت از مجموع امتیاز نسبی اولویت کاربران و فوریت به دست می‌آید؛ برای جمع منصفانهٔ این دو معیار با مقیاس متفاوت، رتبهٔ نسبی هرکدام محاسبه می‌شود. تازگی بر اساس زمان ثبت موضوع است. هیچ موضوعی به‌دلیل اولویت یا مشارکت کم حذف نمی‌شود.</p>
+<p class="community-topic-sort-note">اولویت موضوع بر اساس مجموع انتخاب‌های واقعی ⭐ ثبت‌شده برای آن مرتب می‌شود. فوریت بر اساس نزدیک‌تر بودن مهلت رسیدگی است. اهمیت از مجموع امتیاز نسبی اولویت موضوع و فوریت به دست می‌آید؛ برای جمع منصفانهٔ این دو معیار با مقیاس متفاوت، رتبهٔ نسبی هرکدام محاسبه می‌شود. تازگی بر اساس زمان ثبت موضوع است. هیچ موضوعی به‌دلیل اولویت یا مشارکت کم حذف نمی‌شود.</p>
 <?php
 $topic_sql = "
     SELECT t.*, tc.name AS category_name,
@@ -2512,10 +2512,24 @@ document.addEventListener('DOMContentLoaded', function () {
   function rankMap(items, metric, descending) {
     const sorted = items.slice().sort((a, b) => {
       const diff = metric(a) - metric(b);
-      return (descending ? -diff : diff) || (created(b) - created(a));
+      return descending ? -diff : diff;
     });
     const ranks = new Map();
-    sorted.forEach((card, index) => ranks.set(card, sorted.length <= 1 ? 0 : index / (sorted.length - 1)));
+    if (sorted.length <= 1) {
+      sorted.forEach(card => ranks.set(card, 0));
+      return ranks;
+    }
+
+    // مقادیر مساوی رتبهٔ یکسان (میانگین جایگاه‌ها) می‌گیرند تا تازگی ناخواسته وارد امتیاز اهمیت نشود.
+    let start = 0;
+    while (start < sorted.length) {
+      let end = start;
+      const value = metric(sorted[start]);
+      while (end + 1 < sorted.length && metric(sorted[end + 1]) === value) end++;
+      const averageRank = ((start + end) / 2) / (sorted.length - 1);
+      for (let index = start; index <= end; index++) ranks.set(sorted[index], averageRank);
+      start = end + 1;
+    }
     return ranks;
   }
 
