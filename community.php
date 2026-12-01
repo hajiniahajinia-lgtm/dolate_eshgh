@@ -1583,7 +1583,7 @@ $topics_count = (int)$topics_count_res['cnt'];
 </form>
 <div class="community-topic-sortbar" id="community-topic-sortbar" role="group" aria-label="مرتب‌سازی موضوعات">
   <span class="community-topic-sortbar-label">نحوهٔ نمایش موضوعات:</span>
-  <button type="button" class="community-topic-sort-button" data-topic-sort="priority" aria-pressed="true">⭐ اولویت کاربران</button>
+  <button type="button" class="community-topic-sort-button" data-topic-sort="priority" aria-pressed="true">⭐ اولویت موضوع</button>
   <button type="button" class="community-topic-sort-button" data-topic-sort="urgency" aria-pressed="false">⏱ فوریت</button>
   <button type="button" class="community-topic-sort-button" data-topic-sort="importance" aria-pressed="false">⚖️ اهمیت</button>
   <button type="button" class="community-topic-sort-button" data-topic-sort="freshness" aria-pressed="false">🆕 تازگی</button>
