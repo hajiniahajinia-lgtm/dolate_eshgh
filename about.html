@@ -11,7 +11,7 @@ header{background:#216b45;color:#fff;text-align:center;padding:38px 18px}header 
 nav{background:#fff;border-bottom:1px solid #dfe8df;padding:12px 18px;text-align:center}nav a{color:#216b45;text-decoration:none;margin:4px 9px;display:inline-block;font-size:14px}
 main{width:min(920px,calc(100% - 28px));margin:24px auto}article{background:#fff;border:1px solid #e0e9df;border-radius:12px;padding:clamp(18px,4vw,38px);box-shadow:0 3px 15px rgba(20,60,35,.035)}
 .intro{font-size:18px;color:#365441}.chapter{padding:18px 0 25px;border-bottom:1px solid #e6ece5}.chapter:last-child{border-bottom:0}h2{color:#216b45;font-size:24px;margin:0 0 12px}h3{color:#315b40;font-size:19px;margin:20px 0 6px}p{margin:9px 0}li{margin:5px 0}.quote{border-right:4px solid #7aa886;padding:10px 16px;margin:18px 0;background:#f4f8f3;color:#315441}.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:24px 0}.button{display:inline-block;padding:11px 23px;border-radius:8px;text-decoration:none;font-weight:bold;border:1px solid #216b45}.primary{background:#216b45;color:white}.secondary{color:#216b45;background:white}footer{text-align:center;color:#647267;padding:12px 18px 28px;font-size:13px}
-@media(max-width:480px){header{padding:28px 15px}nav{padding:9px}nav a{font-size:13px;margin:3px 5px}main{width:calc(100% - 18px);margin:12px auto}article{padding:17px 15px}h2{font-size:21px}.intro{font-size:16px}.actions{flex-direction:column}.button{text-align:center;width:100%}}
+nav a.button.primary{background:#216b45;color:#fff;padding:7px 15px;border-radius:8px;font-weight:bold}nav a.button.primary:hover{background:#185638;color:#fff}\n@media(max-width:480px){header{padding:28px 15px}nav{padding:9px}nav a{font-size:13px;margin:3px 5px}main{width:calc(100% - 18px);margin:12px auto}article{padding:17px 15px}h2{font-size:21px}.intro{font-size:16px}.actions{flex-direction:column}.button{text-align:center;width:100%}}
 .archive-item{margin:16px 0;border:1px solid #dfe8df;border-radius:10px;background:#fbfdfb;overflow:hidden}.archive-item summary{cursor:pointer;padding:13px 16px;color:#216b45;font-weight:bold;background:#f0f6ef}.archive-document{margin:0;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;direction:rtl;text-align:right;font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:2.05;color:#29352c;border-top:1px solid #e0e9df}
 @media print{body{background:#fff}nav,.actions,footer{display:none}main{width:100%;margin:0}article{border:0;box-shadow:none}.chapter{break-inside:avoid}}
 </style>
@@ -22,7 +22,7 @@ main{width:min(920px,calc(100% - 28px));margin:24px auto}article{background:#fff
 <p>از مهر انسانی تا مشارکت آگاهانه؛ نگاهی به چرایی شکل‌گیری، اصول، سازوکارها و افق یک تلاش جمعی</p>
 </header>
 <nav aria-label="فهرست مقاله">
-<a href="#start">آغاز</a><a href="#why">چرایی</a><a href="#love">معنای عشق</a><a href="#community">جامعه‌ها</a><a href="#topics">موضوع و ایده</a><a href="#vote">رأی و خرد جمعی</a><a href="#power">قدرت و مسئولیت</a><a href="#ai">هوش مصنوعی</a><a href="#risks">چالش‌ها</a><a href="#future">چشم‌انداز</a>
+<a href="#start">آغاز</a><a href="#why">چرایی</a><a href="#love">معنای عشق</a><a href="#community">جامعه‌ها</a><a href="#topics">موضوع و ایده</a><a href="#vote">رأی و خرد جمعی</a><a href="#power">قدرت و مسئولیت</a><a href="#ai">هوش مصنوعی</a><a href="#risks">چالش‌ها</a><a href="#future">چشم‌انداز</a><a class="button primary" href="#principles">اصول سامانه</a>
 </nav>
 <main>
 <article>
@@ -418,6 +418,38 @@ main{width:min(920px,calc(100% - 28px));margin:24px auto}article{background:#fff
 <a class="button secondary" href="login.php">ورود به حساب کاربری</a>
 <a class="button secondary" href="index.html">بازگشت به صفحهٔ اصلی</a>
 </div>
+</section>
+
+<section class="chapter" id="principles">
+<h2>اصول سامانه</h2>
+<p class="intro">اصول سامانه، چارچوب‌هایی برای حفظ وحدت جامعه، مشارکت همگانی، استقلال اعضا و جلوگیری از شکل‌گیری قدرت‌های موازی هستند. این اصول باید کمک کنند اختلاف دیدگاه‌ها درون یک ساختار مشترک به گفت‌وگو، اصلاح و تصمیم‌گیری بهتر منجر شود؛ نه اینکه جامعه را چندپاره کند.</p>
+
+<h3>اصل یگانگی جامعه در بستر الکترونیکی</h3>
+<p>هر جامعه واقعی باید فقط یک جامعه متناظر و رسمی در دولت عشق داشته باشد. همه افرادی که به آن جامعه واقعی تعلق دارند باید امکان عضویت و مشارکت در اداره همان جامعه الکترونیکی را داشته باشند. جامعه الکترونیکی نباید به چند ساختار موازی با هویت و محدوده یکسان تقسیم شود؛ زیرا چنین وضعی می‌تواند به شکل‌گیری مدیریت‌های متعدد، تصمیم‌های متناقض، رقابت بر سر نمایندگی جامعه و تنازع میان اعضا بینجامد.</p>
+<p>برای نمونه، اگر برای یک کشور مانند ایران دو جامعه الکترونیکی مستقل با عنوان و محدوده یکسان ایجاد شود، ممکن است هر یک مسیر مدیریتی و تصمیم‌گیری جداگانه‌ای دنبال کند. در نتیجه، به جای آنکه همه اعضا در یک بستر مشترک مشارکت کنند، دو مرکز تصمیم‌گیری و دو نوع مدیریت شکل می‌گیرد. اصل یگانگی برای پیشگیری از چنین چندپارگی‌ای است.</p>
+
+<h3>اصل حل اختلاف درون جامعه مشترک</h3>
+<p>اختلاف‌نظر، نارضایتی از مدیریت یا شکست در یک رأی‌گیری نباید به‌خودی‌خود مجوز ایجاد جامعه‌ای موازی با همان هویت و محدوده باشد. بستر مشارکت باید برای همه اعضا به اندازه کافی باز و عادلانه باشد تا دیدگاه‌های متفاوت بتوانند مطرح شوند، نقد شوند و در تصمیم‌گیری اثر بگذارند.</p>
+<p>اختلاف‌ها باید از راه گفت‌وگو، طرح موضوع، ارائه و بررسی ایده‌ها، رأی‌گیری، نظارت و سازوکارهای اصلاحی پیگیری شوند. اگر اعضا از عملکرد مدیران ناراضی باشند، باید بتوانند از مسیرهای روشن و مشارکتی، عملکرد آنان را به چالش بکشند، خواستار پاسخ‌گویی شوند و در صورت لزوم مدیران را تغییر دهند. یگانگی جامعه به معنای انحصار مدیریت یا مصونیت مدیران از نقد نیست.</p>
+
+<h3>اصل تغییرپذیری مدیریت و نبود مالکیت بر جامعه</h3>
+<p>جامعه متعلق به یک فرد، گروه، بنیان‌گذار یا مدیر نیست. مدیران مسئولیت‌هایی محدود، روشن و پاسخ‌گو دارند و باید در برابر اعضا پاسخ‌گو باشند. مدیریت قابل تغییر است و هیچ فرد یا گروهی نباید بتواند جامعه را ملک شخصی خود بداند یا حقوق بنیادین اعضا را به دلخواه محدود کند.</p>
+
+<h3>اصل مهاجرت و تغییر تعلق اجتماعی</h3>
+<p>ایجاد جامعه‌ای دیگر زمانی موضوعیت پیدا می‌کند که جامعه‌ای واقعی و متمایز در جهان بیرون وجود داشته باشد، نه صرفاً گروهی مخالف در داخل جامعه قبلی. اگر افراد واقعاً از یک جامعه واقعی به جامعه واقعی دیگری مهاجرت کنند و تعلق اجتماعی آنان تغییر کند، عضویت الکترونیکی نیز می‌تواند متناسب با آن تغییر یابد. این موضوع با ایجاد یک جامعه موازی برای همان جامعه واقعی تفاوت دارد.</p>
+
+<h3>اصول اجرایی مکمل</h3>
+<ul>
+<li>هر جامعه واقعی، یک هویت و جامعه متناظر رسمی در سامانه داشته باشد.</li>
+<li>امکان مشارکت اعضای واجد تعلق به آن جامعه، بدون تبعیض و انحصار فراهم باشد.</li>
+<li>ساختار تصمیم‌گیری، حدود اختیارات مدیران و شیوه نظارت شفاف باشد.</li>
+<li>اختلاف دیدگاه‌ها از طریق سازوکارهای داخلی و عادلانه پیگیری شود.</li>
+<li>ایجاد جامعه جدید بر پایه تمایز واقعی جامعه‌ها باشد، نه رقابت مدیریتی یا اختلاف‌نظر درون یک جامعه.</li>
+<li>هیچ اکثریتی نتواند حقوق بنیادین اعضا و اقلیت‌ها را از میان ببرد.</li>
+</ul>
+
+<div class="quote"><strong>اختلاف‌نظر نباید موجب چندپارگی جامعه شود؛ بلکه باید زمینه مشارکت بیشتر اعضا در اصلاح و اداره جامعه مشترک را فراهم آورد.</strong></div>
+<p>خلاصه این اصل آن است: جامعه یکی است؛ اعضا متعددند؛ دیدگاه‌ها می‌توانند متفاوت باشند؛ مدیریت قابل تغییر است؛ تصمیم‌گیری باید مشارکتی باشد و هیچ گروهی مالک جامعه نیست.</p>
 </section>
 
 <section class="chapter" id="archive" aria-label="سه سند بایگانی‌شده فلسفه دولت عشق">
