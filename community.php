@@ -1586,14 +1586,7 @@ $topics_count = (int)$topics_count_res['cnt'];
     <?php endforeach; ?>
   </select>
 </form>
-<div class="community-topic-sortbar" id="community-topic-sortbar" role="group" aria-label="مرتب‌سازی موضوعات">
-  <span class="community-topic-sortbar-label">نحوهٔ نمایش موضوعات:</span>
-  <button type="button" class="community-topic-sort-button" data-topic-sort="priority" aria-pressed="true">⭐ اولویت موضوع</button>
-  <button type="button" class="community-topic-sort-button" data-topic-sort="urgency" aria-pressed="false">⏱ فوریت</button>
-  <button type="button" class="community-topic-sort-button" data-topic-sort="importance" aria-pressed="false">⚖️ اهمیت</button>
-  <button type="button" class="community-topic-sort-button" data-topic-sort="freshness" aria-pressed="false">🆕 تازگی</button>
-</div>
-<p class="community-topic-sort-note">اولویت موضوع بر اساس مجموع انتخاب‌های واقعی ⭐ ثبت‌شده برای آن مرتب می‌شود. فوریت بر اساس نزدیک‌تر بودن مهلت رسیدگی است. اهمیت از مجموع امتیاز نسبی اولویت موضوع و فوریت به دست می‌آید؛ برای جمع منصفانهٔ این دو معیار با مقیاس متفاوت، رتبهٔ نسبی هرکدام محاسبه می‌شود. تازگی بر اساس زمان ثبت موضوع است. هیچ موضوعی به‌دلیل اولویت یا مشارکت کم حذف نمی‌شود.</p>
+
 <?php
 $topic_sql = "
     SELECT t.*, tc.name AS category_name,
@@ -1666,6 +1659,14 @@ foreach ($topic_sections as $topic_section_key => $topic_section):
 ?>
     <section class="community-topic-section">
       <h4 class="community-topic-section-title"><?= htmlspecialchars($topic_section['title'], ENT_QUOTES, 'UTF-8') ?> (<?= count($topic_section['items']) ?>)</h4>
+      <div class="community-topic-sortbar" role="group" aria-label="مرتب‌سازی موضوعات این دسته">
+        <span class="community-topic-sortbar-label">مرتب‌سازی همین دسته:</span>
+        <button type="button" class="community-topic-sort-button" data-topic-sort="priority" aria-pressed="true">⭐ اولویت موضوع</button>
+        <button type="button" class="community-topic-sort-button" data-topic-sort="urgency" aria-pressed="false">⏱ فوریت</button>
+        <button type="button" class="community-topic-sort-button" data-topic-sort="importance" aria-pressed="false">⚖️ اهمیت</button>
+        <button type="button" class="community-topic-sort-button" data-topic-sort="freshness" aria-pressed="false">🆕 تازگی</button>
+      </div>
+      <p class="community-topic-sort-note">این دکمه‌ها فقط ترتیب موضوعات همین دسته را تغییر می‌دهند؛ هیچ موضوعی حذف نمی‌شود.</p>
       <?php foreach ($topic_section['items'] as $t2): ?>
 <?php
   $tid = $t2['id'];
@@ -2486,15 +2487,12 @@ el.addEventListener('mouseleave', function(){
 </script>
 
 <script>
-// چهار روش مرتب‌سازی در بالای دسته‌ها؛ ترتیب فقط درون هر دسته تغییر می‌کند و دسته‌ها حفظ می‌شوند.
+// دکمه‌های مرتب‌سازی درون هر دسته قرار دارند و فقط همان دسته را مرتب می‌کنند.
 document.addEventListener('DOMContentLoaded', function () {
   const wrapper = document.getElementById('topics-wrapper');
-  const sortbar = document.getElementById('community-topic-sortbar');
-  if (!wrapper || !sortbar) return;
+  if (!wrapper) return;
 
   const sections = Array.from(wrapper.querySelectorAll('.community-topic-section'));
-  if (!sections.length) return;
-
   const number = (card, key, fallback) => {
     const value = Number(card.dataset[key]);
     return Number.isFinite(value) ? value : fallback;
@@ -2553,21 +2551,21 @@ document.addEventListener('DOMContentLoaded', function () {
       sorted.sort((a, b) => created(b) - created(a) || priority(b) - priority(a));
     }
     sorted.forEach(card => section.appendChild(card));
-  }
-
-  function sortTopics(mode) {
-    sections.forEach(section => sortCategory(section, mode));
-    sortbar.querySelectorAll('[data-topic-sort]').forEach(button => {
+    section.querySelectorAll('.community-topic-sort-button').forEach(button => {
       button.setAttribute('aria-pressed', button.dataset.topicSort === mode ? 'true' : 'false');
     });
   }
 
-  sortbar.querySelectorAll('[data-topic-sort]').forEach(button => {
-    button.addEventListener('click', function () {
-      sortTopics(this.dataset.topicSort || 'priority');
+  sections.forEach(section => {
+    const sortbar = section.querySelector('.community-topic-sortbar');
+    if (!sortbar) return;
+    sortbar.querySelectorAll('[data-topic-sort]').forEach(button => {
+      button.addEventListener('click', function () {
+        sortCategory(section, this.dataset.topicSort || 'priority');
+      });
     });
+    sortCategory(section, 'priority');
   });
-  sortTopics('priority');
 });
 </script>
 
