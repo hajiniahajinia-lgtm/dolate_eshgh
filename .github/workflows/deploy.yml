@@ -10,6 +10,7 @@ on:
       - introduction.html
       - about.html
       - profile.php
+      - create_community_page.php
   workflow_dispatch:
     inputs:
       deploy_all:
