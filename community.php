@@ -246,6 +246,12 @@ textarea{resize:vertical;}
 .community-topic-section{margin:0 0 16px;padding:0 0 8px;border-bottom:1px solid #d5e4f3;}
 .community-topic-section:last-child{border-bottom:0;margin-bottom:0;}
 .community-topic-section-title{margin:0 0 8px;padding:8px 10px;background:#e5f1ff;border-radius:7px;color:#214d7a;font-size:14px;line-height:1.7;}
+.community-topic-sortbar{display:flex;flex-wrap:wrap;gap:7px;margin:8px 10px 12px;padding:10px;background:#f7faff;border:1px solid #d5e4f3;border-radius:9px;}
+.community-topic-sortbar-label{width:100%;font-size:12px;color:#475467;font-weight:bold;}
+.community-topic-sort-button{flex:1 1 130px;min-width:0;margin:0;padding:9px 8px;border:1px solid #a9bfd8;border-radius:7px;background:#fff;color:#245783;font:inherit;font-size:12px;cursor:pointer;}
+.community-topic-sort-button[aria-pressed="true"]{background:#245b92;border-color:#245b92;color:#fff;}
+.community-topic-sort-note{margin:0 10px 10px;color:#667085;font-size:11px;line-height:1.8;}
+.community-topic-sort-results{display:flex;flex-direction:column;gap:8px;}
 .topic-discussion{margin-top:14px;padding:12px;background:#f0f8ff;border:1px solid #b7d9f5;border-radius:9px;}
 .topic-discussion h5{margin:0 0 8px;font-size:14px;color:#214d7a;}
 .topic-discussion-entry{margin:8px 0;padding:9px 10px;background:#fff;border:1px solid #dceaf7;border-radius:7px;line-height:1.8;overflow-wrap:anywhere;}
@@ -1575,6 +1581,14 @@ $topics_count = (int)$topics_count_res['cnt'];
     <?php endforeach; ?>
   </select>
 </form>
+<div class="community-topic-sortbar" id="community-topic-sortbar" role="group" aria-label="مرتب‌سازی موضوعات">
+  <span class="community-topic-sortbar-label">نحوهٔ نمایش موضوعات:</span>
+  <button type="button" class="community-topic-sort-button" data-topic-sort="recommended" aria-pressed="true">⭐ اولویت پیشنهادی</button>
+  <button type="button" class="community-topic-sort-button" data-topic-sort="urgency" aria-pressed="false">⏱ فوریت</button>
+  <button type="button" class="community-topic-sort-button" data-topic-sort="importance" aria-pressed="false">⚖️ اهمیت</button>
+  <button type="button" class="community-topic-sort-button" data-topic-sort="freshness" aria-pressed="false">🆕 تازگی</button>
+</div>
+<p class="community-topic-sort-note">اولویت پیشنهادی، فوریت و اهمیت و تازگی را هم‌زمان در نظر می‌گیرد. اهمیت بر پایهٔ مجموع اولویت‌های ثبت‌شدهٔ اعضا سنجیده می‌شود؛ هیچ موضوعی به‌دلیل مشارکت یا رأی کم حذف نمی‌شود.</p>
 <?php
 $topic_sql = "
     SELECT t.*, tc.name AS category_name,
@@ -1664,10 +1678,13 @@ if ($remaining_seconds < 0) $remaining_seconds = 0;
   $user_has_priority = ($priority_res->num_rows>0);
   $priority_check->close();
 ?>
-<details class="topic community-topic-item" id="topic-<?= (int)$tid ?>"<?= (isset($_GET['open_topic']) && (int)$_GET['open_topic'] === (int)$tid) ? ' open' : '' ?> style="<?= $is_closed ? 'opacity:0.6;' : '' ?>">
+<details class="topic community-topic-item" data-topic-group="<?= htmlspecialchars($topic_section_key, ENT_QUOTES, 'UTF-8') ?>" data-topic-priority="<?= (int)$t2['total_priority'] ?>" data-topic-urgency="<?= max(0, (int)$urgency) ?>" data-topic-deadline="<?= $urgency > 0 ? (int)$deadline : 0 ?>" data-topic-created="<?= (int)($created ?: 0) ?>" id="topic-<?= (int)$tid ?>"<?= (isset($_GET['open_topic']) && (int)$_GET['open_topic'] === (int)$tid) ? ' open' : '' ?> style="<?= $is_closed ? 'opacity:0.6;' : '' ?>">
   <summary>
     <span class="community-topic-title"><?= htmlspecialchars($t2['title'], ENT_QUOTES, 'UTF-8') ?></span>
     <span style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;">
+      <small style="padding:3px 7px;border-radius:12px;background:#fff0d6;color:#80520a;font-size:10px;font-weight:normal;">
+        <?= $topic_section_key === 'important' ? 'مهم' : ($topic_section_key === 'new' ? 'تازه' : 'سایر') ?>
+      </small>
       <small style="padding:3px 7px;border-radius:12px;background:#dcecff;color:#2456a6;font-size:10px;font-weight:normal;">
         <?= htmlspecialchars($t2['category_name'] ?? 'سایر موضوعات', ENT_QUOTES, 'UTF-8') ?>
       </small>
@@ -2462,5 +2479,78 @@ el.addEventListener('mouseleave', function(){
   if (mobileActions) mobileActions.remove();
 })();
 </script>
+
+<script>
+// مرتب‌سازی سراسری موضوعات؛ فقط ترتیب نمایش تغییر می‌کند و داده‌ای حذف یا ویرایش نمی‌شود.
+document.addEventListener('DOMContentLoaded', function () {
+  const wrapper = document.getElementById('topics-wrapper');
+  const sortbar = document.getElementById('community-topic-sortbar');
+  if (!wrapper || !sortbar) return;
+
+  const sections = Array.from(wrapper.querySelectorAll('.community-topic-section'));
+  const cards = sections.flatMap(section => Array.from(section.querySelectorAll('.community-topic-item')));
+  if (!cards.length) return;
+
+  const results = document.createElement('div');
+  results.className = 'community-topic-sort-results';
+  results.id = 'community-topic-sort-results';
+  sortbar.insertAdjacentElement('afterend', results);
+  cards.forEach(card => results.appendChild(card));
+  sections.forEach(section => section.remove());
+
+  const number = (card, key, fallback) => {
+    const value = Number(card.dataset[key]);
+    return Number.isFinite(value) ? value : fallback;
+  };
+  const created = card => number(card, 'topicCreated', 0);
+  const priority = card => number(card, 'topicPriority', 0);
+  const deadline = card => {
+    const value = number(card, 'topicDeadline', 0);
+    return value > 0 ? value : Number.POSITIVE_INFINITY;
+  };
+
+  function rankMap(items, metric, descending) {
+    const sorted = items.slice().sort((a, b) => {
+      const diff = metric(a) - metric(b);
+      return (descending ? -diff : diff) || (created(b) - created(a));
+    });
+    const ranks = new Map();
+    sorted.forEach((card, index) => ranks.set(card, sorted.length <= 1 ? 0 : index / (sorted.length - 1)));
+    return ranks;
+  }
+
+  function sortTopics(mode) {
+    let sorted = cards.slice();
+    if (mode === 'urgency') {
+      sorted.sort((a, b) => deadline(a) - deadline(b) || priority(b) - priority(a) || created(b) - created(a));
+    } else if (mode === 'importance') {
+      sorted.sort((a, b) => priority(b) - priority(a) || created(b) - created(a));
+    } else if (mode === 'freshness') {
+      sorted.sort((a, b) => created(b) - created(a) || priority(b) - priority(a));
+    } else {
+      const urgencyRanks = rankMap(cards, deadline, false);
+      const importanceRanks = rankMap(cards, priority, true);
+      const freshnessRanks = rankMap(cards, created, true);
+      sorted.sort((a, b) => {
+        const scoreA = (urgencyRanks.get(a) + importanceRanks.get(a) + freshnessRanks.get(a)) / 3;
+        const scoreB = (urgencyRanks.get(b) + importanceRanks.get(b) + freshnessRanks.get(b)) / 3;
+        return scoreA - scoreB || priority(b) - priority(a) || created(b) - created(a);
+      });
+    }
+    sorted.forEach(card => results.appendChild(card));
+    sortbar.querySelectorAll('[data-topic-sort]').forEach(button => {
+      button.setAttribute('aria-pressed', button.dataset.topicSort === mode ? 'true' : 'false');
+    });
+  }
+
+  sortbar.querySelectorAll('[data-topic-sort]').forEach(button => {
+    button.addEventListener('click', function () {
+      sortTopics(this.dataset.topicSort || 'recommended');
+    });
+  });
+  sortTopics('recommended');
+});
+</script>
+
 </body>
 </html>
