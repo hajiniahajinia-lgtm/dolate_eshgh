@@ -1583,12 +1583,11 @@ $topics_count = (int)$topics_count_res['cnt'];
 </form>
 <div class="community-topic-sortbar" id="community-topic-sortbar" role="group" aria-label="مرتب‌سازی موضوعات">
   <span class="community-topic-sortbar-label">نحوهٔ نمایش موضوعات:</span>
-  <button type="button" class="community-topic-sort-button" data-topic-sort="recommended" aria-pressed="true">⭐ اولویت پیشنهادی</button>
+  <button type="button" class="community-topic-sort-button" data-topic-sort="priority" aria-pressed="true">⭐ اولویت کاربران</button>
   <button type="button" class="community-topic-sort-button" data-topic-sort="urgency" aria-pressed="false">⏱ فوریت</button>
-  <button type="button" class="community-topic-sort-button" data-topic-sort="importance" aria-pressed="false">⚖️ اهمیت</button>
-  <button type="button" class="community-topic-sort-button" data-topic-sort="freshness" aria-pressed="false">🆕 تازگی</button>
+importance duplicate button  <button type="button" class="community-topic-sort-button" data-topic-sort="freshness" aria-pressed="false">🆕 تازگی</button>
 </div>
-<p class="community-topic-sort-note">اولویت پیشنهادی، فوریت و اهمیت و تازگی را هم‌زمان در نظر می‌گیرد. اهمیت بر پایهٔ مجموع اولویت‌های ثبت‌شدهٔ اعضا سنجیده می‌شود؛ هیچ موضوعی به‌دلیل مشارکت یا رأی کم حذف نمی‌شود.</p>
+<p class="community-topic-sort-note">اولویت کاربران بر اساس مجموع انتخاب‌های واقعی ⭐ اعضا مرتب می‌شود. فوریت بر اساس زمان تعیین‌شده برای رسیدگی و تازگی بر اساس زمان ثبت موضوع است. هیچ موضوعی به‌دلیل اولویت یا مشارکت کم حذف نمی‌شود.</p>
 <?php
 $topic_sql = "
     SELECT t.*, tc.name AS category_name,
@@ -2523,19 +2522,12 @@ document.addEventListener('DOMContentLoaded', function () {
     let sorted = cards.slice();
     if (mode === 'urgency') {
       sorted.sort((a, b) => deadline(a) - deadline(b) || priority(b) - priority(a) || created(b) - created(a));
-    } else if (mode === 'importance') {
+    } else if (mode === 'priority') {
       sorted.sort((a, b) => priority(b) - priority(a) || created(b) - created(a));
     } else if (mode === 'freshness') {
       sorted.sort((a, b) => created(b) - created(a) || priority(b) - priority(a));
     } else {
-      const urgencyRanks = rankMap(cards, deadline, false);
-      const importanceRanks = rankMap(cards, priority, true);
-      const freshnessRanks = rankMap(cards, created, true);
-      sorted.sort((a, b) => {
-        const scoreA = (urgencyRanks.get(a) + importanceRanks.get(a) + freshnessRanks.get(a)) / 3;
-        const scoreB = (urgencyRanks.get(b) + importanceRanks.get(b) + freshnessRanks.get(b)) / 3;
-        return scoreA - scoreB || priority(b) - priority(a) || created(b) - created(a);
-      });
+      sorted.sort((a, b) => priority(b) - priority(a) || created(b) - created(a));
     }
     sorted.forEach(card => results.appendChild(card));
     sortbar.querySelectorAll('[data-topic-sort]').forEach(button => {
@@ -2548,7 +2540,7 @@ document.addEventListener('DOMContentLoaded', function () {
       sortTopics(this.dataset.topicSort || 'recommended');
     });
   });
-  sortTopics('recommended');
+  sortTopics('priority');
 });
 </script>
 
