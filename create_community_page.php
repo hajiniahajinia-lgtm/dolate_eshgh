@@ -16,6 +16,7 @@ $csrf = $_SESSION['community_hierarchy_csrf'];
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ایجاد جامعه | دولت عشق</title>
+<!-- صفحه مستقل ایجاد جامعه -->
 <style>
 body{font-family:tahoma,sans-serif;background:#eef3f8;margin:0;padding:16px;color:#243447}
 .container{max-width:760px;margin:0 auto}
