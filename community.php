@@ -246,12 +246,17 @@ textarea{resize:vertical;}
 .community-topic-section{margin:0 0 16px;padding:0 0 8px;border-bottom:1px solid #d5e4f3;}
 .community-topic-section:last-child{border-bottom:0;margin-bottom:0;}
 .community-topic-section-title{margin:0 0 8px;padding:8px 10px;background:#e5f1ff;border-radius:7px;color:#214d7a;font-size:14px;line-height:1.7;}
-.community-topic-sortbar{display:flex;flex-wrap:wrap;gap:7px;margin:8px 10px 12px;padding:10px;background:#f7faff;border:1px solid #d5e4f3;border-radius:9px;}
-.community-topic-sortbar-label{width:100%;font-size:12px;color:#475467;font-weight:bold;}
-.community-topic-sort-button{flex:1 1 130px;min-width:0;margin:0;padding:9px 8px;border:1px solid #a9bfd8;border-radius:7px;background:#fff;color:#245783;font:inherit;font-size:12px;cursor:pointer;}
-.community-topic-sort-button[aria-pressed="true"]{background:#245b92;border-color:#245b92;color:#fff;}
-.community-topic-sort-note{margin:0 10px 10px;color:#667085;font-size:11px;line-height:1.8;}
-.community-topic-sort-results{display:flex;flex-direction:column;gap:8px;}
+.community-topic-sortbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;padding:11px;background:#fff;border:2px solid #d4dce8;border-radius:10px;box-shadow:0 2px 6px rgba(30,55,90,.07);}
+.community-topic-sortbar-label{width:100%;font-size:12px;color:#344054;font-weight:bold;}
+.community-topic-sort-button{flex:1 1 135px;min-width:0;margin:0;padding:10px 8px;border:1px solid transparent;border-radius:8px;color:#fff;font:inherit;font-size:12px;font-weight:bold;cursor:pointer;transition:filter .15s,transform .15s;}
+.community-topic-sort-button:nth-of-type(1){background:#b7791f;border-color:#94600f;}
+.community-topic-sort-button:nth-of-type(2){background:#c05640;border-color:#9c3d2c;}
+.community-topic-sort-button:nth-of-type(3){background:#16836f;border-color:#116957;}
+.community-topic-sort-button:nth-of-type(4){background:#7250a1;border-color:#583b82;}
+.community-topic-sort-button[aria-pressed="true"]{filter:brightness(.78);outline:3px solid rgba(36,55,80,.18);outline-offset:1px;transform:translateY(-1px);}
+.community-topic-sort-button:hover{filter:brightness(.92);}
+.community-topic-sort-note{margin:0 0 12px;color:#667085;font-size:11px;line-height:1.8;}
+@media(max-width:520px){.community-topic-sortbar{gap:6px;padding:8px;}.community-topic-sort-button{flex:1 1 calc(50% - 6px);padding:10px 5px;font-size:11px;}}
 .topic-discussion{margin-top:14px;padding:12px;background:#f0f8ff;border:1px solid #b7d9f5;border-radius:9px;}
 .topic-discussion h5{margin:0 0 8px;font-size:14px;color:#214d7a;}
 .topic-discussion-entry{margin:8px 0;padding:9px 10px;background:#fff;border:1px solid #dceaf7;border-radius:7px;line-height:1.8;overflow-wrap:anywhere;}
@@ -2481,22 +2486,14 @@ el.addEventListener('mouseleave', function(){
 </script>
 
 <script>
-// مرتب‌سازی سراسری موضوعات؛ فقط ترتیب نمایش تغییر می‌کند و داده‌ای حذف یا ویرایش نمی‌شود.
+// چهار روش مرتب‌سازی در بالای دسته‌ها؛ ترتیب فقط درون هر دسته تغییر می‌کند و دسته‌ها حفظ می‌شوند.
 document.addEventListener('DOMContentLoaded', function () {
   const wrapper = document.getElementById('topics-wrapper');
   const sortbar = document.getElementById('community-topic-sortbar');
   if (!wrapper || !sortbar) return;
 
   const sections = Array.from(wrapper.querySelectorAll('.community-topic-section'));
-  const cards = sections.flatMap(section => Array.from(section.querySelectorAll('.community-topic-item')));
-  if (!cards.length) return;
-
-  const results = document.createElement('div');
-  results.className = 'community-topic-sort-results';
-  results.id = 'community-topic-sort-results';
-  sortbar.insertAdjacentElement('afterend', results);
-  cards.forEach(card => results.appendChild(card));
-  sections.forEach(section => section.remove());
+  if (!sections.length) return;
 
   const number = (card, key, fallback) => {
     const value = Number(card.dataset[key]);
@@ -2519,8 +2516,6 @@ document.addEventListener('DOMContentLoaded', function () {
       sorted.forEach(card => ranks.set(card, 0));
       return ranks;
     }
-
-    // مقادیر مساوی رتبهٔ یکسان (میانگین جایگاه‌ها) می‌گیرند تا تازگی ناخواسته وارد امتیاز اهمیت نشود.
     let start = 0;
     while (start < sorted.length) {
       let end = start;
@@ -2533,14 +2528,15 @@ document.addEventListener('DOMContentLoaded', function () {
     return ranks;
   }
 
-  function sortTopics(mode) {
+  function sortCategory(section, mode) {
+    const cards = Array.from(section.querySelectorAll('.community-topic-item'));
+    if (!cards.length) return;
     let sorted = cards.slice();
     if (mode === 'urgency') {
       sorted.sort((a, b) => deadline(a) - deadline(b) || priority(b) - priority(a) || created(b) - created(a));
     } else if (mode === 'priority') {
       sorted.sort((a, b) => priority(b) - priority(a) || created(b) - created(a));
     } else if (mode === 'importance') {
-      // جمع امتیاز نسبی اولویت و فوریت؛ اولویت بیشتر و مهلت نزدیک‌تر امتیاز بالاتری می‌گیرند.
       const priorityRanks = rankMap(cards, priority, true);
       const cardsWithDeadline = cards.filter(card => deadline(card) !== Number.POSITIVE_INFINITY);
       const urgencyRanks = rankMap(cardsWithDeadline, deadline, false);
@@ -2555,10 +2551,12 @@ document.addEventListener('DOMContentLoaded', function () {
       );
     } else if (mode === 'freshness') {
       sorted.sort((a, b) => created(b) - created(a) || priority(b) - priority(a));
-    } else {
-      sorted.sort((a, b) => priority(b) - priority(a) || created(b) - created(a));
     }
-    sorted.forEach(card => results.appendChild(card));
+    sorted.forEach(card => section.appendChild(card));
+  }
+
+  function sortTopics(mode) {
+    sections.forEach(section => sortCategory(section, mode));
     sortbar.querySelectorAll('[data-topic-sort]').forEach(button => {
       button.setAttribute('aria-pressed', button.dataset.topicSort === mode ? 'true' : 'false');
     });
@@ -2566,7 +2564,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   sortbar.querySelectorAll('[data-topic-sort]').forEach(button => {
     button.addEventListener('click', function () {
-      sortTopics(this.dataset.topicSort || 'recommended');
+      sortTopics(this.dataset.topicSort || 'priority');
     });
   });
   sortTopics('priority');
