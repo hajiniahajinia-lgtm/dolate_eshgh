@@ -2528,10 +2528,11 @@ document.addEventListener('DOMContentLoaded', function () {
     } else if (mode === 'importance') {
       // جمع امتیاز نسبی اولویت و فوریت؛ اولویت بیشتر و مهلت نزدیک‌تر امتیاز بالاتری می‌گیرند.
       const priorityRanks = rankMap(cards, priority, true);
-      const urgencyRanks = rankMap(cards, deadline, false);
+      const cardsWithDeadline = cards.filter(card => deadline(card) !== Number.POSITIVE_INFINITY);
+      const urgencyRanks = rankMap(cardsWithDeadline, deadline, false);
       const importanceScore = card =>
         (1 - (priorityRanks.get(card) || 0)) +
-        (1 - (urgencyRanks.get(card) || 0));
+        (urgencyRanks.has(card) ? 1 - urgencyRanks.get(card) : 0);
       sorted.sort((a, b) =>
         importanceScore(b) - importanceScore(a) ||
         priority(b) - priority(a) ||
