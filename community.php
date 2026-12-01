@@ -1588,7 +1588,7 @@ $topics_count = (int)$topics_count_res['cnt'];
   <button type="button" class="community-topic-sort-button" data-topic-sort="importance" aria-pressed="false">⚖️ اهمیت</button>
   <button type="button" class="community-topic-sort-button" data-topic-sort="freshness" aria-pressed="false">🆕 تازگی</button>
 </div>
-<p class="community-topic-sort-note">اولویت کاربران بر اساس مجموع انتخاب‌های واقعی ⭐ اعضا مرتب می‌شود. فوریت بر اساس نزدیک‌تر بودن مهلت رسیدگی است. اهمیت از مجموع امتیاز نسبی اولویت کاربران و فوریت به دست می‌آید؛ برای جمع منصفانهٔ این دو معیار با مقیاس متفاوت، رتبهٔ نسبی هرکدام محاسبه می‌شود. تازگی بر اساس زمان ثبت موضوع است. هیچ موضوعی به‌دلیل اولویت یا مشارکت کم حذف نمی‌شود.</p>
+<p class="community-topic-sort-note">اولویت موضوع بر اساس مجموع انتخاب‌های واقعی ⭐ ثبت‌شده برای آن مرتب می‌شود. فوریت بر اساس نزدیک‌تر بودن مهلت رسیدگی است. اهمیت از مجموع امتیاز نسبی اولویت کاربران و فوریت به دست می‌آید؛ برای جمع منصفانهٔ این دو معیار با مقیاس متفاوت، رتبهٔ نسبی هرکدام محاسبه می‌شود. تازگی بر اساس زمان ثبت موضوع است. هیچ موضوعی به‌دلیل اولویت یا مشارکت کم حذف نمی‌شود.</p>
 <?php
 $topic_sql = "
     SELECT t.*, tc.name AS category_name,
