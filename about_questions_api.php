@@ -22,13 +22,15 @@ function about_questions_founder(mysqli $conn): bool {
     }
 
     $userId = (int)$_SESSION['user_id'];
-    $stmt = $conn->prepare('SELECT id FROM users WHERE id = ? AND username = ? LIMIT 1');
+    // Fail closed if the founder display-name is not unique in the live users table.
+    $stmt = $conn->prepare('SELECT COUNT(*) AS total_matches, SUM(id = ?) AS session_match FROM users WHERE username = ?');
     if (!$stmt) return false;
     $founderName = 'یوسف حاجی نیا';
     $stmt->bind_param('is', $userId, $founderName);
     $ok = $stmt->execute();
     $result = $ok ? $stmt->get_result() : false;
-    $isFounder = $result instanceof mysqli_result && $result->num_rows === 1;
+    $row = $result instanceof mysqli_result ? $result->fetch_assoc() : null;
+    $isFounder = (int)($row['total_matches'] ?? 0) === 1 && (int)($row['session_match'] ?? 0) === 1;
     $stmt->close();
     return $isFounder;
 }
@@ -122,10 +124,12 @@ try {
 
         $question = trim((string)($payload['question_text'] ?? ''));
         $displayName = trim((string)($payload['display_name'] ?? ''));
-        if (mb_strlen($question, 'UTF-8') < 10 || mb_strlen($question, 'UTF-8') > 3000) {
+        $questionLength = function_exists('mb_strlen') ? mb_strlen($question, 'UTF-8') : strlen($question);
+        $nameLength = function_exists('mb_strlen') ? mb_strlen($displayName, 'UTF-8') : strlen($displayName);
+        if ($questionLength < 10 || $questionLength > 3000) {
             about_questions_json(422, ['success' => false, 'message' => 'متن پرسش باید بین ۱۰ تا ۳۰۰۰ نویسه باشد.']);
         }
-        if (mb_strlen($displayName, 'UTF-8') > 80) {
+        if ($nameLength > 80) {
             about_questions_json(422, ['success' => false, 'message' => 'نام نمایشی حداکثر ۸۰ نویسه است.']);
         }
         if ($displayName === '') $displayName = 'بازدیدکننده';
@@ -164,7 +168,8 @@ try {
     if ($action === 'save_answer') {
         $answer = trim((string)($payload['answer_text'] ?? ''));
         $publish = !empty($payload['publish']) ? 1 : 0;
-        if ($answer === '' || mb_strlen($answer, 'UTF-8') > 6000) {
+        $answerLength = function_exists('mb_strlen') ? mb_strlen($answer, 'UTF-8') : strlen($answer);
+        if ($answer === '' || $answerLength > 6000) {
             about_questions_json(422, ['success' => false, 'message' => 'پاسخ باید بین ۱ تا ۶۰۰۰ نویسه باشد.']);
         }
         $stmt = $conn->prepare(
