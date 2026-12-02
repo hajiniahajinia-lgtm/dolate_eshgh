@@ -1,0 +1,48 @@
+name: Validate About questions feature
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'about.html'
+      - 'about_questions_api.php'
+      - 'migrations/20261202_about_questions.sql'
+      - '.github/workflows/about-questions-check.yml'
+  push:
+    branches:
+      - feature/about-questions-answers
+    paths:
+      - 'about.html'
+      - 'about_questions_api.php'
+      - 'migrations/20261202_about_questions.sql'
+      - '.github/workflows/about-questions-check.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+      - name: Check PHP syntax
+        run: php -l about_questions_api.php
+      - name: Check embedded JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path('about.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script>(.*?)</script>', html, re.S)
+          if not scripts:
+              raise SystemExit('No embedded script found')
+          Path('/tmp/about-questions.js').write_text(scripts[-1], encoding='utf-8')
+          PY
+          node --check /tmp/about-questions.js
+      - name: Check migration naming and schema
+        run: |
+          test -f migrations/20261202_about_questions.sql
+          grep -q 'CREATE TABLE IF NOT EXISTS about_questions' migrations/20261202_about_questions.sql
+          grep -q "DEFAULT 'pending'" migrations/20261202_about_questions.sql
