@@ -13,3 +13,5 @@ CREATE TABLE IF NOT EXISTS about_questions (
     KEY idx_about_questions_status_created (status, created_at),
     KEY idx_about_questions_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Upload trigger: reviewed migration; execution remains manual via migration runner.
