@@ -125,6 +125,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($inserted) {
+        // عضویت خودکار کاربر تازه‌ثبت‌نام‌شده در جامعه مرکزی «دولت عشق».
+        $new_user_id = (int)$insert_stmt->insert_id;
+        $central_name = 'دولت عشق';
+        $central_lookup = $conn->prepare("SELECT id FROM communities WHERE name=? ORDER BY id ASC LIMIT 1");
+        if ($central_lookup) {
+            $central_lookup->bind_param("s", $central_name);
+            if ($central_lookup->execute()) {
+                $central_row = $central_lookup->get_result()->fetch_assoc();
+                $central_id = (int)($central_row['id'] ?? 0);
+                if ($central_id > 0) {
+                    $central_insert = $conn->prepare(
+                        "INSERT INTO community_members (community_id, user_id)
+                         SELECT ?, ? WHERE NOT EXISTS (
+                             SELECT 1 FROM community_members WHERE community_id=? AND user_id=?
+                         )"
+                    );
+                    if ($central_insert) {
+                        $central_insert->bind_param("iiii", $central_id, $new_user_id, $central_id, $new_user_id);
+                        if ($central_insert->execute() && $central_insert->affected_rows > 0) {
+                            $count_update = $conn->prepare("UPDATE communities SET members_count=members_count+1 WHERE id=?");
+                            if ($count_update) {
+                                $count_update->bind_param("i", $central_id);
+                                $count_update->execute();
+                                $count_update->close();
+                            }
+                        } else {
+                            error_log("register.php: automatic central-community membership failed: " . $central_insert->error);
+                        }
+                        $central_insert->close();
+                    }
+                } else {
+                    error_log("register.php: central community named 'دولت عشق' was not found.");
+                }
+            }
+            $central_lookup->close();
+        } else {
+            error_log("register.php: failed to prepare central-community lookup: " . $conn->error);
+        }
+
         // بعد از ثبت، هدایت به صفحه ورود
         header("Location: login.php");
         exit;
