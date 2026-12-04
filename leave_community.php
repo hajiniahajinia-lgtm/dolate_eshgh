@@ -36,7 +36,7 @@ try {
     }
 
     // با آغاز دور رأی‌گیری و عضویت جدید، ترتیب قفل یکسان است.
-    $community_lock = $conn->prepare("SELECT id FROM communities WHERE id=? FOR UPDATE");
+    $community_lock = $conn->prepare("SELECT id, name FROM communities WHERE id=? FOR UPDATE");
     if (!$community_lock) {
         throw new RuntimeException("prepare community lock failed");
     }
@@ -44,11 +44,17 @@ try {
     if (!$community_lock->execute()) {
         throw new RuntimeException("lock community failed");
     }
-    $community_exists = (bool)$community_lock->get_result()->fetch_row();
+    $locked_community = $community_lock->get_result()->fetch_assoc();
+    $community_exists = (bool)$locked_community;
     $community_lock->close();
 
     if (!$community_exists) {
         throw new DomainException("community not found");
+    }
+    if (trim((string)($locked_community['name'] ?? '')) === 'دولت عشق') {
+        $conn->rollback();
+        http_response_code(403);
+        exit("عضویت در جامعه مرکزی دولت عشق قابل لغو نیست.");
     }
 
     $delete = $conn->prepare("DELETE FROM community_members WHERE user_id=? AND community_id=?");
