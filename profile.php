@@ -8,6 +8,45 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = (int)$_SESSION['user_id'];
+
+// عضویت خودکار کاربران قدیمی نیز از زمان ورود به پروفایل در جامعه مرکزی تضمین می‌شود.
+$central_name = 'دولت عشق';
+$central_lookup = $conn->prepare("SELECT id FROM communities WHERE name=? ORDER BY id ASC LIMIT 1");
+if ($central_lookup) {
+    $central_lookup->bind_param("s", $central_name);
+    if ($central_lookup->execute()) {
+        $central_row = $central_lookup->get_result()->fetch_assoc();
+        $central_id = (int)($central_row['id'] ?? 0);
+        if ($central_id > 0) {
+            $central_check = $conn->prepare("SELECT 1 FROM community_members WHERE community_id=? AND user_id=? LIMIT 1");
+            if ($central_check) {
+                $central_check->bind_param("ii", $central_id, $user_id);
+                if ($central_check->execute() && !$central_check->get_result()->fetch_row()) {
+                    $central_insert = $conn->prepare(
+                        "INSERT INTO community_members (community_id, user_id)
+                         SELECT ?, ? WHERE NOT EXISTS (
+                             SELECT 1 FROM community_members WHERE community_id=? AND user_id=?
+                         )"
+                    );
+                    if ($central_insert) {
+                        $central_insert->bind_param("iiii", $central_id, $user_id, $central_id, $user_id);
+                        if ($central_insert->execute() && $central_insert->affected_rows > 0) {
+                            $count_update = $conn->prepare("UPDATE communities SET members_count=members_count+1 WHERE id=?");
+                            if ($count_update) {
+                                $count_update->bind_param("i", $central_id);
+                                $count_update->execute();
+                                $count_update->close();
+                            }
+                        }
+                        $central_insert->close();
+                    }
+                }
+                $central_check->close();
+            }
+        }
+    }
+    $central_lookup->close();
+}
 if (empty($_SESSION['community_duty_csrf'])) {
     $_SESSION['community_duty_csrf'] = bin2hex(random_bytes(32));
 }
