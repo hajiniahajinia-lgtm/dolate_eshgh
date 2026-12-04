@@ -9,6 +9,7 @@ on:
       - index.html
       - introduction.html
       - about.html
+      - visitor-questions.html
       - about_questions_api.php
       - governance.html
       - profile.php
