@@ -88,6 +88,41 @@ if ($community_id > 0) {
     $cstmt->close();
 }
 
+// جامعه مرکزی دولت عشق: عضویت همه کاربران واردشده را بدون ایجاد رکورد تکراری تضمین می‌کنیم.
+$central_community_id = 0;
+$central_lookup = $conn->prepare("SELECT id FROM communities WHERE name = ? ORDER BY id ASC LIMIT 1");
+if ($central_lookup) {
+    $central_name = 'دولت عشق';
+    $central_lookup->bind_param("s", $central_name);
+    if ($central_lookup->execute()) {
+        $central_row = $central_lookup->get_result()->fetch_assoc();
+        $central_community_id = (int)($central_row['id'] ?? 0);
+    }
+    $central_lookup->close();
+}
+if ($central_community_id > 0) {
+    $central_member_check = $conn->prepare("SELECT 1 FROM community_members WHERE community_id=? AND user_id=? LIMIT 1");
+    if ($central_member_check) {
+        $central_member_check->bind_param("ii", $central_community_id, $user_id);
+        if ($central_member_check->execute() && !$central_member_check->get_result()->fetch_row()) {
+            $central_member_insert = $conn->prepare("INSERT INTO community_members (community_id, user_id) VALUES (?, ?)");
+            if ($central_member_insert) {
+                $central_member_insert->bind_param("ii", $central_community_id, $user_id);
+                if ($central_member_insert->execute() && $central_member_insert->affected_rows > 0) {
+                    $central_count_update = $conn->prepare("UPDATE communities SET members_count=members_count+1 WHERE id=?");
+                    if ($central_count_update) {
+                        $central_count_update->bind_param("i", $central_community_id);
+                        $central_count_update->execute();
+                        $central_count_update->close();
+                    }
+                }
+                $central_member_insert->close();
+            }
+        }
+        $central_member_check->close();
+    }
+}
+
 // نهایی‌کردن رأی‌گیری‌های اخراجی که مهلت آن‌ها گذشته است؛ فقط اگر جداول افزونه نصب شده باشند.
 require_once __DIR__ . "/community_member_removal_helpers.php";
 $community_removal_ready = community_removal_tables_ready($conn);
@@ -746,6 +781,10 @@ document.addEventListener('DOMContentLoaded', function () {
       <?php endif; ?>
     </div>
     <a class="community-search-button" href="search.php?community_id=<?= (int)$community_id ?>">🔎 سرچ در این جامعه</a>
+    <?php if ($central_community_id > 0 && $central_community_id !== (int)$community_id): ?>
+      <a href="community.php?id=<?= (int)$central_community_id ?>" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#147d64;color:#fff!important;text-decoration:none;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:bold;white-space:nowrap;box-sizing:border-box;box-shadow:0 2px 7px rgba(0,0,0,.15);">🌐 جامعه دولت عشق</a>
+    <?php endif; ?>
+
   </div>
   <div class="community-mobile-actions" id="communityMobileActions" aria-label="دسترسی‌های جامعه"></div>
   <div style="margin:0 0 12px;text-align:right;">
