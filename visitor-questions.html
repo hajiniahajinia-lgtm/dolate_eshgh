@@ -49,58 +49,17 @@ p{margin:9px 0}
 footer{text-align:center;color:#647267;padding:12px 18px 28px;font-size:13px}
 @media(max-width:480px){header{padding:26px 15px}nav{padding:9px}nav a{font-size:13px;margin:3px 5px}article{padding:17px 15px}h2{font-size:21px}}
 
-/* یکسان‌سازی قاب صفحه با صفحه «آشنایی بیشتر» و پرکردن تمام فضای نمایشگر */
-html,body{
-  width:100%;
-  max-width:100%;
-  min-width:0;
-  margin:0;
-  padding:0;
-}
-body{
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
-}
+/* هماهنگی قاب بیرونی با صفحه «آشنایی بیشتر»؛ بدون چیدمان flex */
+html,body{width:100%;max-width:100%;min-width:0;margin:0;padding:0;overflow-x:hidden}
+html{display:block}
+body{display:block;position:static;overflow-x:hidden;overflow-wrap:anywhere;zoom:1}
 body>header,body>nav,body>main,body>footer{
-  display:block;
-  position:static;
-  float:none;
-  width:100%;
-  max-width:none;
-  min-width:0;
-  margin-left:0;
-  margin-right:0;
-  left:auto;
-  right:auto;
-  transform:none;
-  flex-shrink:0;
+ display:block;position:static;float:none;width:100%;min-width:0;max-width:100%;
+ margin:0;left:auto;right:auto;transform:none
 }
-body>main{
-  flex:1 0 auto;
-  margin:0;
-  padding:0;
-  background:#fff;
-}
-main{
-  display:block;
-  width:100%;
-  max-width:none;
-  min-width:0;
-  margin:0;
-}
-main>article{
-  display:block;
-  width:100%;
-  max-width:none;
-  min-width:0;
-  min-height:100%;
-  margin:0;
-  border:0;
-  border-radius:0;
-  box-shadow:none;
-}
-
+body *{min-width:0;max-width:100%}
+main{display:block;width:100%;max-width:none;min-width:0;margin:0}
+main>article{display:block;width:100%;max-width:none;min-width:0;margin:0;border:0;border-radius:0;box-shadow:none}
 </style>
 </head>
 <body>
