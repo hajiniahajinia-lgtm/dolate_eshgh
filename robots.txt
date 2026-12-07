@@ -1,4 +1,5 @@
 User-agent: *
+# Public pages are available for search indexing.
 Allow: /
 
 Sitemap: https://dolateeshgh.kesug.com/sitemap.php
