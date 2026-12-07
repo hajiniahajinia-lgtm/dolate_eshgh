@@ -10,6 +10,8 @@ on:
       - introduction.html
       - about.html
       - visitor-questions.html
+      - robots.txt
+      - sitemap.php
       - about_questions_api.php
       - governance.html
       - profile.php
