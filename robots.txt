@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nabeman.ir/sitemap.php
+Sitemap: https://dolateeshgh.kesug.com/sitemap.php
