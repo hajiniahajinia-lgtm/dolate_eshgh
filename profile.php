@@ -8,6 +8,45 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = (int)$_SESSION['user_id'];
+
+// عضویت خودکار کاربران قدیمی نیز از زمان ورود به پروفایل در جامعه مرکزی تضمین می‌شود.
+$central_name = 'دولت عشق';
+$central_lookup = $conn->prepare("SELECT id FROM communities WHERE name=? ORDER BY id ASC LIMIT 1");
+if ($central_lookup) {
+    $central_lookup->bind_param("s", $central_name);
+    if ($central_lookup->execute()) {
+        $central_row = $central_lookup->get_result()->fetch_assoc();
+        $central_id = (int)($central_row['id'] ?? 0);
+        if ($central_id > 0) {
+            $central_check = $conn->prepare("SELECT 1 FROM community_members WHERE community_id=? AND user_id=? LIMIT 1");
+            if ($central_check) {
+                $central_check->bind_param("ii", $central_id, $user_id);
+                if ($central_check->execute() && !$central_check->get_result()->fetch_row()) {
+                    $central_insert = $conn->prepare(
+                        "INSERT INTO community_members (community_id, user_id)
+                         SELECT ?, ? WHERE NOT EXISTS (
+                             SELECT 1 FROM community_members WHERE community_id=? AND user_id=?
+                         )"
+                    );
+                    if ($central_insert) {
+                        $central_insert->bind_param("iiii", $central_id, $user_id, $central_id, $user_id);
+                        if ($central_insert->execute() && $central_insert->affected_rows > 0) {
+                            $count_update = $conn->prepare("UPDATE communities SET members_count=members_count+1 WHERE id=?");
+                            if ($count_update) {
+                                $count_update->bind_param("i", $central_id);
+                                $count_update->execute();
+                                $count_update->close();
+                            }
+                        }
+                        $central_insert->close();
+                    }
+                }
+                $central_check->close();
+            }
+        }
+    }
+    $central_lookup->close();
+}
 if (empty($_SESSION['community_duty_csrf'])) {
     $_SESSION['community_duty_csrf'] = bin2hex(random_bytes(32));
 }
@@ -18,12 +57,53 @@ if (empty($_SESSION['community_hierarchy_csrf'])) {
 }
 $community_hierarchy_csrf = $_SESSION['community_hierarchy_csrf'];
 
-// دریافت مشخصات کاربر
-$ust = $conn->prepare("SELECT username, phone, national_id, gender, education, job, age, city, resume FROM users WHERE id=?");
+// دریافت مشخصات کاربر و تاریخ ایجاد حساب، در صورت وجود ستون
+$user_has_created_at = false;
+$created_at_check = $conn->query("SHOW COLUMNS FROM users LIKE 'created_at'");
+if ($created_at_check) {
+    $user_has_created_at = ($created_at_check->num_rows > 0);
+    $created_at_check->close();
+}
+$user_fields = "username, phone, national_id, gender, education, job, age, city, resume";
+if ($user_has_created_at) {
+    $user_fields .= ", created_at";
+}
+$ust = $conn->prepare("SELECT $user_fields FROM users WHERE id=?");
 $ust->bind_param("i", $user_id);
 $ust->execute();
 $user = $ust->get_result()->fetch_assoc();
 $ust->close();
+
+// تبدیل تاریخ میلادی به شمسی
+function profile_gregorian_to_jalali($gy, $gm, $gd) {
+    $g_days_in_month = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    $jy = ($gy > 1600) ? 979 : 0;
+    $gy -= ($gy > 1600) ? 1600 : 621;
+    $gy2 = ($gm > 2) ? ($gy + 1) : $gy;
+    $days = 365 * $gy + (int)(($gy2 + 3) / 4) - (int)(($gy2 + 99) / 100)
+        + (int)(($gy2 + 399) / 400) - 80 + $gd;
+    for ($i = 0; $i < $gm - 1; $i++) $days += $g_days_in_month[$i];
+    $jy += 33 * (int)($days / 12053);
+    $days %= 12053;
+    $jy += 4 * (int)($days / 1461);
+    $days %= 1461;
+    if ($days > 365) {
+        $jy += (int)(($days - 1) / 365);
+        $days = ($days - 1) % 365;
+    }
+    if ($days < 186) {
+        $jm = 1 + (int)($days / 31);
+        $jd = 1 + ($days % 31);
+    } else {
+        $days -= 186;
+        $jm = 7 + (int)($days / 30);
+        $jd = 1 + ($days % 30);
+    }
+    return [$jy, $jm, $jd];
+}
+function profile_persian_digits($value) {
+    return strtr((string)$value, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
+}
 
 // بروزرسانی پروفایل
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
@@ -90,6 +170,36 @@ button.leave {background:#e63946;}
 .leave-community-form button.leave {display:flex;width:100%;height:44px;min-height:44px;padding:0 10px;margin-top:10px;align-items:center;justify-content:center;box-sizing:border-box;line-height:1;}
 button.edit {background:#2a9d8f;margin-bottom:10px;}
 a {text-decoration:none;color:#2065d1;font-weight:bold;}
+.profile-quick-menu{position:absolute;top:0;left:0;z-index:30;}
+.profile-header-bottom{position:absolute !important;left:0 !important;right:auto !important;bottom:0 !important;top:auto !important;z-index:40 !important;display:flex !important;align-items:center !important;justify-content:flex-start !important;width:auto !important;height:44px !important;margin:0 !important;padding:0 !important;transform:none !important;}.profile-header-bottom .profile-header-search{position:static !important;left:auto !important;right:auto !important;bottom:auto !important;top:auto !important;z-index:auto !important;display:inline-flex !important;margin:0 !important;width:auto !important;transform:none !important;}
+@media (min-width:601px){.profile-header{position:relative;min-height:104px;}.profile-header-bottom{left:0 !important;right:auto !important;bottom:0 !important;}}
+@media (max-width:600px){.profile-header{position:relative;min-height:104px;}.profile-header-bottom{left:0 !important;right:auto !important;bottom:0 !important;}}
+/* تثبیت مستقل چیدمان سربرگ؛ جلوگیری از بازنویسی توسط قواعد عمومی موبایل */
+.container > .box:first-of-type > .profile-header{position:relative !important;display:block !important;min-height:104px !important;height:104px !important;}
+.container > .box:first-of-type > .profile-header > .profile-quick-menu{position:absolute !important;top:0 !important;left:0 !important;right:auto !important;}
+.container > .box:first-of-type > .profile-header > .profile-header-bottom{position:absolute !important;left:0 !important;right:auto !important;top:auto !important;bottom:0 !important;z-index:40 !important;}.container > .box:first-of-type > .profile-header > .profile-header-bottom > .profile-header-search{position:static !important;}
+.profile-quick-menu>summary{display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;width:48px;height:48px;border-radius:9px;background:#fff;color:#2065d1;border:1px solid #d5deea;font-size:0;box-shadow:0 2px 7px rgba(0,0,0,.08);}
+.profile-quick-menu>summary::-webkit-details-marker{display:none;}
+.profile-quick-menu>summary::before{content:"☰";font-size:30px;line-height:1;}
+.profile-quick-menu-items{position:absolute;top:56px;left:0;right:auto;width:min( min(300px, calc(100vw - 36px)), 300px);max-height:70vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:#fff;border:1px solid #dce4ee;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);}
+.profile-communities-menu{width:100%;margin:0;}
+.profile-communities-menu>summary{display:block;box-sizing:border-box;width:100%;padding:12px 10px;border:0;border-radius:8px;background:#6741a5;color:#fff;text-align:center;font-family:tahoma,sans-serif;font-size:14px;font-weight:bold;line-height:1.7;cursor:pointer;list-style:none;}
+.profile-communities-menu>summary::-webkit-details-marker{display:none;}
+.profile-communities-menu[open]{padding:6px;background:#f7f9fc;border-radius:9px;}
+.profile-communities-menu-content>.box{max-width:100%;box-sizing:border-box;padding:10px;margin:8px 0;box-shadow:none;}
+.profile-communities-menu-content>.box>details>summary{line-height:1.7;}
+.profile-quick-menu-items a,.profile-quick-menu-items button{display:block;width:100%;box-sizing:border-box;margin:0;padding:12px 10px;border:0;border-radius:8px;background:#2065d1;color:#fff;text-align:center;font-family:tahoma,sans-serif;font-size:14px;font-weight:bold;line-height:1.7;text-decoration:none;}
+.profile-quick-menu-items a:nth-child(1){background:#6741a5;}
+.profile-quick-menu-items a:nth-child(2){background:#176b56;}
+.profile-quick-menu-items a:nth-child(3){background:#287a55;}
+.profile-quick-menu-items a:nth-child(4){background:#1769aa;}
+.profile-quick-menu-items button.edit{background:#2a9d8f;}
+.profile-quick-menu-items details.community-management{width:100%;margin:0;padding:0;border:0;background:transparent;}
+.profile-quick-menu-items details.community-management>summary{display:block;box-sizing:border-box;width:100%;padding:12px 10px;border:0;border-radius:8px;background:#2065d1;color:#fff;text-align:center;font-family:tahoma,sans-serif;font-size:14px;font-weight:bold;line-height:1.7;cursor:pointer;list-style:none;}
+.profile-quick-menu-items details.community-management>summary::-webkit-details-marker{display:none;}
+.profile-quick-menu-items details.community-management[open]{background:#f7f9fc;padding:6px;border-radius:9px;}
+.profile-quick-menu-items details.community-management[open]>.box{max-width:100%;box-sizing:border-box;}
+
 /* --- آکاردئون جوامع --- */
 .accordion {cursor:pointer;padding:10px;border:1px solid #ccc;border-radius:6px;background:#f8f8f8;margin-bottom:6px;transition:background 0.3s;font-weight:bold;font-size:14px;}
 .accordion:hover {background:#e7e7e7;}
@@ -109,13 +219,46 @@ a {text-decoration:none;color:#2065d1;font-weight:bold;}
 .community-tree-icon{flex:0 0 auto;color:#b88719;}
 .community-tree-empty{color:#667085;font-size:14px;}
 
-/* --- واکنشگرایی --- */
+/* --- واکنشگرایی موبایل: چیدمان خوانا و لمس آسان --- */
 @media (max-width:600px){
-    .container{padding:8px;}
-    input, select, textarea, button{font-size:16px;padding:12px;}
-    .community-action{height:44px;min-height:44px;font-size:16px;padding:0 10px;}
-    h2,h3{font-size:18px;}
-    .accordion{font-size:16px;}
+    .container{width:100%;max-width:100%;padding:8px;box-sizing:border-box;}
+    .box{padding:12px;border-radius:12px;margin-bottom:12px;border-color:#dbe3ed;box-shadow:0 2px 8px rgba(25,45,70,.045);}
+    h2{font-size:19px;line-height:1.6;}
+    h3{font-size:17px;line-height:1.7;margin-bottom:10px;}
+    p{line-height:1.9;overflow-wrap:anywhere;}
+    input,select,textarea,button{font-size:16px;padding:12px;min-height:46px;}
+    textarea{min-height:110px;line-height:1.8;}
+    label{display:block;line-height:1.8;margin-top:10px;}
+    .container > .box:first-of-type > div:first-child{
+        min-height:92px;
+        display:grid !important;grid-template-columns:1fr 1fr;gap:8px !important;
+        align-items:stretch !important;margin-bottom:10px !important;
+    }
+    .container > .box:first-of-type > div:first-child h2{grid-column:1/-1;margin-bottom:2px !important;}
+    .container > .box:first-of-type > div:first-child a{white-space:normal !important;text-align:center;padding:10px 7px !important;line-height:1.6;}
+    .container > .box:first-of-type > a{line-height:1.7;padding:11px !important;}
+    button.edit{width:100%;min-height:46px;}
+    .community-management{margin:0 0 12px;}
+    .community-management > summary{
+        min-height:48px;display:flex;align-items:center;justify-content:center;
+        padding:12px;line-height:1.7;font-size:16px;
+    }
+    .community-management[open] > summary{margin-bottom:8px;}
+    .community-management .box{padding:10px;margin-bottom:8px;box-shadow:none;}
+    .community-picker-toggle{min-height:48px;}
+    .community-picker-list{max-height:45vh;}
+    .community-picker-option{min-height:48px;flex-wrap:wrap;align-items:center;gap:4px 9px;}
+    .community-picker-option .community-name{font-size:16px;}
+    .community-picker-option .community-kind{white-space:normal;}
+    .communities-box{max-height:55vh;padding:7px;border-radius:9px;}
+    .accordion{font-size:15px;line-height:1.7;padding:12px;margin-bottom:7px;}
+    .panel{padding:10px;font-size:14px;line-height:1.9;}
+    .community-action,.leave-community-form button.leave{height:auto;min-height:46px;font-size:15px;padding:10px;line-height:1.6;}
+    .community-tree ul{padding-right:14px;}
+    .community-tree-link{padding:11px 9px;line-height:1.7;overflow-wrap:anywhere;}
+    #community-parent-voting > details > summary{line-height:1.7;padding:12px !important;}
+    #community-parent-voting select{white-space:normal;}
+    .container > div:last-child{padding:8px 0 18px;}
 }
 </style>
 <script>
@@ -172,73 +315,40 @@ document.addEventListener("DOMContentLoaded", function() {
 
 <!-- پروفایل -->
 <div class="box">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+<div class="profile-header" style="position:relative;display:block;min-height:92px;margin-bottom:10px;">
 <h2 style="margin:0;">پروفایل</h2>
-<a href="expertise.php" style="display:inline-flex;align-items:center;justify-content:center;background:#287a55;color:#fff;text-decoration:none;padding:9px 13px;border-radius:8px;font-size:14px;font-weight:bold;white-space:nowrap;">شایستگی تخصصی</a>
-<a href="search.php" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#1769aa;color:#fff;text-decoration:none;padding:9px 13px;border-radius:8px;font-size:14px;font-weight:bold;white-space:nowrap;">🔎 سرچ</a>
-<a href="stats.php" style="display:inline-flex;align-items:center;justify-content:center;background:#5b6472;color:#fff;text-decoration:none;padding:9px 13px;border-radius:8px;font-size:14px;font-weight:bold;white-space:nowrap;">📊 آمار سامانه</a>
-</div>
-<button type="button" class="edit" onclick="toggleEditForm()">تکمیل/ویرایش پروفایل</button>
-<div id="editForm" class="edit-form">
-<form method="post" action="">
-<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($community_duty_csrf, ENT_QUOTES, 'UTF-8') ?>">
-<input type="hidden" name="update_profile" value="1">
+<details class="profile-quick-menu">
+<summary aria-label="باز کردن منوی پروفایل" title="منوی پروفایل">☰</summary>
+<nav class="profile-quick-menu-items" aria-label="دسترسی‌های پروفایل">
+<a href="community_charter_amendments.php">📜 منشور بنیادین سامانه</a>
+<a href="knowledge_library.php">📚 کتابخانه دانش جمعی</a>
+<a href="expertise.php">🎓 شایستگی تخصصی</a>
+<a href="stats.php">📊 آمار سامانه</a>
+<a href="create_community_page.php">➕ ایجاد جامعه</a>
+<button type="button" class="edit" onclick="toggleEditForm()">✏️ تکمیل و ویرایش پروفایل</button>
 
-<label>جنسیت</label>
-<select name="gender">
-<option value="" <?= $user['gender']==''?'selected':'' ?>>انتخاب کنید</option>
-<option value="مرد" <?= $user['gender']=='مرد'?'selected':'' ?>>مرد</option>
-<option value="زن" <?= $user['gender']=='زن'?'selected':'' ?>>زن</option>
-<option value="دیگر" <?= $user['gender']=='دیگر'?'selected':'' ?>>دیگر</option>
-</select>
-
-<label>تحصیلات</label>
-<select name="education">
-<option value="" <?= $user['education']==''?'selected':'' ?>>انتخاب کنید</option>
-<option value="دیپلم" <?= $user['education']=='دیپلم'?'selected':'' ?>>دیپلم</option>
-<option value="کارشناسی" <?= $user['education']=='کارشناسی'?'selected':'' ?>>کارشناسی</option>
-<option value="کارشناسی ارشد" <?= $user['education']=='کارشناسی ارشد'?'selected':'' ?>>کارشناسی ارشد</option>
-<option value="دکتری" <?= $user['education']=='دکتری'?'selected':'' ?>>دکتری</option>
-</select>
-
-<label>شغل</label>
-<input type="text" name="job" value="<?= htmlspecialchars($user['job']) ?>" placeholder="مثال: مهندس نرم‌افزار">
-
-<label>سن</label>
-<input type="number" name="age" value="<?= (int)$user['age'] ?>" min="10" max="120" placeholder="مثال: 30">
-
-<label>شهر</label>
-<input type="text" name="city" value="<?= htmlspecialchars($user['city']) ?>" placeholder="مثال: تهران">
-
-<label>رزومه</label>
-<textarea name="resume" rows="6" maxlength="3000" placeholder="حداکثر 500 کلمه"><?= htmlspecialchars($user['resume']) ?></textarea>
-
-<button type="submit">ذخیره تغییرات</button>
-</form>
-</div>
-
-<p><strong>نام کاربری:</strong> <?= htmlspecialchars($user['username']) ?></p>
-<?php if($user['gender']): ?><p><strong>جنسیت:</strong> <?= htmlspecialchars($user['gender']) ?></p><?php endif; ?>
-<?php if($user['education']): ?><p><strong>تحصیلات:</strong> <?= htmlspecialchars($user['education']) ?></p><?php endif; ?>
-<?php if($user['job']): ?><p><strong>شغل:</strong> <?= htmlspecialchars($user['job']) ?></p><?php endif; ?>
-<?php if($user['age']): ?><p><strong>سن:</strong> <?= (int)$user['age'] ?></p><?php endif; ?>
-<?php if($user['city']): ?><p><strong>شهر:</strong> <?= htmlspecialchars($user['city']) ?></p><?php endif; ?>
-<?php if($user['resume']): ?><p><strong>رزومه:</strong> <?= nl2br(htmlspecialchars($user['resume'])) ?></p><?php endif; ?>
-</div>
-
+<details class="profile-communities-menu" id="profile-communities-menu">
+<summary>👥 جوامع</summary>
+<div class="profile-communities-menu-content">
 <!-- رأی‌گیری عمومی دربارهٔ جایگاه جوامع -->
 <div class="box" id="community-parent-voting">
 <details>
 <summary style="display:block;cursor:pointer;background:#2065d1;color:#fff;border-radius:7px;padding:12px;text-align:center;font-weight:bold;list-style:none;">🗳️ رأی‌گیری دربارهٔ جایگاه جوامع</summary>
 <div style="padding-top:10px;">
-<p style="font-size:13px;line-height:1.9;color:#596579;">هر کاربر می‌تواند برای هر جامعه یک رأی ثبت کند: جامعهٔ مستقل یا زیرمجموعهٔ یک جامعهٔ دیگر. هر رأی‌دهنده می‌تواند نظرش را تغییر دهد. جایگاه برنده فقط وقتی تغییر می‌کند که یک گزینه بیشترین رأی یکتا را داشته باشد؛ در تساوی، جایگاه فعلی حفظ می‌شود.</p>
+<p style="font-size:13px;line-height:1.9;color:#596579;">فقط اعضای هر جامعه حق رأی دارند. فهرست رأی‌دهندگان در آغاز هر دور ثابت می‌شود؛ مهلت هر دور ۷ روز است و رأی تا پایان مهلت قابل تغییر خواهد بود. تغییر جایگاه فقط با مشارکت حداقل نصف اعضا (و دست‌کم دو نفر) و موافقت حداقل دوسوم آرای معتبر انجام می‌شود.</p>
 <?php
-$hierarchy_schema_check = $conn->query("SHOW TABLES LIKE 'community_parent_votes'");
-$hierarchy_votes_ready = $hierarchy_schema_check && $hierarchy_schema_check->num_rows > 0;
-if ($hierarchy_schema_check) $hierarchy_schema_check->close();
-
+ $hierarchy_rounds_check = $conn->query("SHOW TABLES LIKE 'community_parent_vote_rounds'");
+$hierarchy_electorate_check = $conn->query("SHOW TABLES LIKE 'community_parent_vote_electorate'");
+$hierarchy_round_votes_check = $conn->query("SHOW TABLES LIKE 'community_parent_round_votes'");
+$hierarchy_votes_ready = $hierarchy_rounds_check && $hierarchy_rounds_check->num_rows > 0
+    && $hierarchy_electorate_check && $hierarchy_electorate_check->num_rows > 0
+    && $hierarchy_round_votes_check && $hierarchy_round_votes_check->num_rows > 0;
+foreach ([$hierarchy_rounds_check, $hierarchy_electorate_check, $hierarchy_round_votes_check] as $check_result) {
+    if ($check_result) $check_result->close();
+}
 $hierarchy_communities = [];
 $hierarchy_parent_map = [];
+$hierarchy_rounds = [];
 $hierarchy_vote_counts = [];
 $hierarchy_user_votes = [];
 if ($hierarchy_votes_ready) {
@@ -252,44 +362,94 @@ if ($hierarchy_votes_ready) {
         }
         $hres->free();
     }
-    $vc = $conn->query("SELECT community_id, parent_community_id, COUNT(*) AS vote_count FROM community_parent_votes GROUP BY community_id, parent_community_id");
+    $round_query = $conn->query("SELECT r.*, (r.deadline <= NOW()) AS is_expired FROM community_parent_vote_rounds r
+        INNER JOIN (SELECT community_id, MAX(id) AS latest_id FROM community_parent_vote_rounds GROUP BY community_id) latest
+        ON latest.latest_id = r.id");
+    if ($round_query) {
+        while ($rr = $round_query->fetch_assoc()) $hierarchy_rounds[(int)$rr['community_id']] = $rr;
+        $round_query->free();
+    }
+    $vc = $conn->query("SELECT v.round_id, v.parent_community_id, COUNT(*) AS vote_count
+        FROM community_parent_round_votes v
+        INNER JOIN (SELECT community_id, MAX(id) AS latest_id FROM community_parent_vote_rounds GROUP BY community_id) latest
+        ON latest.latest_id = v.round_id
+        GROUP BY v.round_id, v.parent_community_id");
     if ($vc) {
         while ($vr = $vc->fetch_assoc()) {
-            $cid = (int)$vr['community_id'];
+            $rid = (int)$vr['round_id'];
             $pid = $vr['parent_community_id'] === null ? 0 : (int)$vr['parent_community_id'];
-            $hierarchy_vote_counts[$cid][$pid] = (int)$vr['vote_count'];
+            $hierarchy_vote_counts[$rid][$pid] = (int)$vr['vote_count'];
         }
         $vc->free();
     }
-    $uv = $conn->prepare("SELECT community_id, parent_community_id FROM community_parent_votes WHERE user_id=?");
-    $uv->bind_param("i", $user_id);
-    $uv->execute();
-    $uvr = $uv->get_result();
-    while ($vr = $uvr->fetch_assoc()) {
-        $hierarchy_user_votes[(int)$vr['community_id']] = $vr['parent_community_id'] === null ? 0 : (int)$vr['parent_community_id'];
+    $uv = $conn->prepare("SELECT r.community_id, v.parent_community_id FROM community_parent_round_votes v
+        JOIN community_parent_vote_rounds r ON r.id=v.round_id
+        JOIN (SELECT community_id, MAX(id) AS latest_id FROM community_parent_vote_rounds GROUP BY community_id) latest
+          ON latest.latest_id=r.id WHERE v.user_id=?");
+    if ($uv) {
+        $uv->bind_param("i", $user_id);
+        if ($uv->execute()) {
+            $uvr = $uv->get_result();
+            while ($vr = $uvr->fetch_assoc()) $hierarchy_user_votes[(int)$vr['community_id']] = $vr['parent_community_id'] === null ? 0 : (int)$vr['parent_community_id'];
+        }
+        $uv->close();
     }
-    $uv->close();
 }
 ?>
 <?php if (!$hierarchy_votes_ready): ?>
-<p style="font-size:13px;line-height:1.9;color:#b42318;">برای فعال‌شدن رأی‌گیری، فایل <strong>community_parent_votes.sql</strong> را یک‌بار در پایگاه دادهٔ هاست اجرا کنید. این فایل فقط جدول رأی‌ها را اضافه می‌کند و داده‌های موجود را حذف نمی‌کند.</p>
+<p style="font-size:13px;line-height:1.9;color:#b42318;">ساختار دورهای رأی‌گیری هنوز در پایگاه داده نصب نشده است. پس از اجرای migration مربوط به رأی‌گیری جایگاه جوامع، این بخش فعال می‌شود.</p>
 <?php elseif (empty($hierarchy_communities)): ?>
 <p>هنوز جامعه‌ای برای رأی‌گیری وجود ندارد.</p>
 <?php else: ?>
 <?php if (($_GET['hierarchy_status'] ?? '') === 'voted'): ?>
-<p style="color:#18794e;font-size:13px;">رأی شما ثبت شد. جایگاه جامعه بر اساس بیشترین رأی یکتا به‌روزرسانی می‌شود.</p>
+<p style="color:#18794e;font-size:13px;">رأی شما در دور جاری ثبت شد. نتیجه فقط پس از پایان مهلت و بررسی حدنصاب اعمال می‌شود.</p>
 <?php elseif (($_GET['hierarchy_status'] ?? '') === 'cycle'): ?>
 <p style="color:#b42318;font-size:13px;">این گزینه می‌تواند چرخه در ساختار جوامع ایجاد کند و قابل رأی‌دادن نیست.</p>
+<?php elseif (in_array(($_GET['hierarchy_status'] ?? ''), ['insufficient', 'rejected'], true)): ?>
+<p style="color:#b42318;font-size:13px;">دور رأی‌گیری پایان یافت اما شرایط لازم برای تغییر جایگاه جامعه فراهم نشد؛ جایگاه فعلی حفظ شد.</p>
+<?php elseif (($_GET['hierarchy_status'] ?? '') === 'approved'): ?>
+<p style="color:#18794e;font-size:13px;">دور رأی‌گیری با شرایط مقرر تصویب شد و جایگاه جامعه به‌روزرسانی گردید.</p>
+<?php elseif (($_GET['hierarchy_status'] ?? '') === 'law_review_pending'): ?>
+<p style="color:#8a4b08;font-size:13px;">تغییر جایگاه فعلاً متوقف شد؛ بررسی حقوقی یک یا چند قانون مرتبط در جریان است. پس از تکمیل بررسی، می‌توانید دوباره رأی‌گیری جایگاه را نهایی کنید تا تعارض یا نقص در بررسی قوانین ایجاد نشود.</p>
+<?php elseif (($_GET['hierarchy_status'] ?? '') === 'already_finalized'): ?>
+<p style="color:#596579;font-size:13px;">این دور قبلاً نهایی شده است؛ صفحه را تازه‌سازی کنید تا وضعیت دور بعدی را ببینید.</p>
+<?php elseif (($_GET['hierarchy_status'] ?? '') === 'round_expired'): ?>
+<p style="color:#8a4b08;font-size:13px;">مهلت رأی‌گیری تمام شده است؛ صفحه را تازه‌سازی کنید تا نتیجه نهایی شود.</p>
+<?php elseif (($_GET['hierarchy_status'] ?? '') === 'not_expired'): ?>
+<p style="color:#8a4b08;font-size:13px;">مهلت رأی‌گیری هنوز تمام نشده است؛ فعلاً امکان نهایی‌سازی وجود ندارد.</p>
 <?php elseif (($_GET['hierarchy_status'] ?? '') === 'schema'): ?>
-<p style="color:#b42318;font-size:13px;">جدول رأی‌گیری هنوز در پایگاه داده آماده نیست.</p>
+<p style="color:#b42318;font-size:13px;">ساختار جدید رأی‌گیری در پایگاه داده نصب نشده است.</p>
 <?php endif; ?>
 <?php foreach ($hierarchy_communities as $hc): ?>
 <?php
 $cid = (int)$hc['id'];
-$counts_for_community = $hierarchy_vote_counts[$cid] ?? [];
+$round_info = $hierarchy_rounds[$cid] ?? null;
+$round_id = $round_info ? (int)$round_info['id'] : 0;
+$counts_for_community = $round_id > 0 ? ($hierarchy_vote_counts[$round_id] ?? []) : [];
 $total_community_votes = array_sum($counts_for_community);
-$current_vote = array_key_exists($cid, $hierarchy_user_votes) ? $hierarchy_user_votes[$cid] : $hc['parent_community_id'];
+$round_is_open = $round_info && $round_info['status'] === 'open' && (int)$round_info['is_expired'] === 0;
+$current_vote = ($round_is_open && array_key_exists($cid, $hierarchy_user_votes))
+    ? $hierarchy_user_votes[$cid] : $hc['parent_community_id'];
 $current_parent_id = $hc['parent_community_id'];
+$member_stmt = $conn->prepare("SELECT 1 FROM community_members WHERE community_id=? AND user_id=? LIMIT 1");
+$is_hierarchy_member = false;
+if ($member_stmt) {
+    $member_stmt->bind_param("ii", $cid, $user_id);
+    if ($member_stmt->execute()) $is_hierarchy_member = (bool)$member_stmt->get_result()->fetch_row();
+    $member_stmt->close();
+}
+$is_hierarchy_voter = $is_hierarchy_member;
+if ($round_info && $round_info['status'] === 'open' && (int)$round_info['is_expired'] === 0) {
+    $elector_check = $conn->prepare(
+        "SELECT 1 FROM community_parent_vote_electorate WHERE round_id=? AND user_id=? LIMIT 1"
+    );
+    $is_hierarchy_voter = false;
+    if ($elector_check) {
+        $elector_check->bind_param("ii", $round_id, $user_id);
+        if ($elector_check->execute()) $is_hierarchy_voter = (bool)$elector_check->get_result()->fetch_row();
+        $elector_check->close();
+    }
+}
 $current_parent_name = 'مستقل';
 foreach ($hierarchy_communities as $candidate_row) {
     if ((int)$candidate_row['id'] === $current_parent_id && $current_parent_id > 0) {
@@ -302,12 +462,24 @@ foreach ($hierarchy_communities as $candidate_row) {
 <strong><?= htmlspecialchars($hc['name'], ENT_QUOTES, 'UTF-8') ?></strong>
 <div style="font-size:12px;color:#596579;margin:4px 0 8px;line-height:1.8;">
 جایگاه فعلی: <strong><?= htmlspecialchars($current_parent_name, ENT_QUOTES, 'UTF-8') ?></strong>
-— مجموع رأی‌ها: <?= $total_community_votes ?>
+— رأی‌های ثبت‌شده در این دور: <?= $total_community_votes ?>
 </div>
+<?php if ($round_is_open): ?>
+<div style="font-size:12px;color:#596579;margin:4px 0 8px;line-height:1.8;">
+مهلت پایان: <?= htmlspecialchars($round_info['deadline'], ENT_QUOTES, 'UTF-8') ?> —
+مشارکت لازم: <?= (int)$round_info['quorum_required'] ?> از <?= (int)$round_info['electorate_count'] ?> عضو
+</div>
+<?php elseif ($round_info && $round_info['status'] === 'open'): ?>
+<p style="font-size:12px;color:#8a4b08;">مهلت این دور گذشته است؛ با نخستین درخواست بعدی، نتیجه نهایی می‌شود.</p>
+<?php else: ?>
+<p style="font-size:12px;color:#596579;">برای آغاز دور بعدی، یکی از اعضا می‌تواند رأی خود را ثبت کند؛ مهلت دور جدید ۷ روز خواهد بود.</p>
+<?php endif; ?>
+<?php if ($is_hierarchy_voter || ($round_info && $round_info['status'] === 'open' && (int)$round_info['is_expired'] === 1)): ?>
 <form method="post" action="set_community_parent.php" style="margin:0;">
 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($community_hierarchy_csrf, ENT_QUOTES, 'UTF-8') ?>">
 <input type="hidden" name="community_id" value="<?= $cid ?>">
 <input type="hidden" name="return_to" value="profile">
+<input type="hidden" name="action" value="<?= ($round_info && $round_info['status'] === 'open' && (int)$round_info['is_expired'] === 1) ? 'finalize' : 'vote' ?>">
 <label style="font-size:13px;display:block;">نظر شما دربارهٔ جایگاه این جامعه</label>
 <select name="parent_community_id" required>
 <option value="0" <?= $current_vote === 0 ? 'selected' : '' ?>>جامعهٔ مستقل (<?= (int)($counts_for_community[0] ?? 0) ?> رأی)</option>
@@ -328,8 +500,17 @@ if ($is_descendant) continue;
 <option value="<?= $pid ?>" <?= $current_vote === $pid ? 'selected' : '' ?>>زیرمجموعهٔ <?= htmlspecialchars($candidate['name'], ENT_QUOTES, 'UTF-8') ?> (<?= (int)($counts_for_community[$pid] ?? 0) ?> رأی)</option>
 <?php endforeach; ?>
 </select>
-<button type="submit" style="margin-top:7px;background:#facc15;color:#3b2f00;">ثبت / تغییر رأی</button>
+<button type="submit" style="margin-top:7px;background:#facc15;color:#3b2f00;"><?= ($round_info && $round_info['status'] === 'open' && (int)$round_info['is_expired'] === 1) ? 'بررسی و نهایی‌کردن دور پایان‌یافته' : 'ثبت / تغییر رأی' ?></button>
 </form>
+<?php else: ?>
+<p style="font-size:12px;color:#8a4b08;">
+<?php if ($is_hierarchy_member && $round_info && $round_info['status'] === 'open'): ?>
+عضویت شما پس از آغاز این دور ثبت شده است؛ می‌توانید در دور بعدی رأی بدهید.
+<?php else: ?>
+ثبت رأی فقط برای اعضای جامعه امکان‌پذیر است.
+<?php endif; ?>
+</p>
+<?php endif; ?>
 </div>
 <?php endforeach; ?>
 <?php endif; ?>
@@ -469,9 +650,67 @@ if($user_comms->num_rows>0):
 </div>
 </details>
 </div>
+</div>
+</details>
+</nav>
+</details>
+<div class="profile-header-bottom"><a href="search.php" class="profile-header-search" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#1769aa;color:#fff;text-decoration:none;padding:9px 13px;border-radius:8px;font-size:14px;font-weight:bold;white-space:nowrap;">🔎 سرچ</a></div>
+</div>
+<div id="editForm" class="edit-form">
+<form method="post" action="">
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($community_duty_csrf, ENT_QUOTES, 'UTF-8') ?>">
+<input type="hidden" name="update_profile" value="1">
+
+<label>جنسیت</label>
+<select name="gender">
+<option value="" <?= $user['gender']==''?'selected':'' ?>>انتخاب کنید</option>
+<option value="مرد" <?= $user['gender']=='مرد'?'selected':'' ?>>مرد</option>
+<option value="زن" <?= $user['gender']=='زن'?'selected':'' ?>>زن</option>
+<option value="دیگر" <?= $user['gender']=='دیگر'?'selected':'' ?>>دیگر</option>
+</select>
+
+<label>تحصیلات</label>
+<select name="education">
+<option value="" <?= $user['education']==''?'selected':'' ?>>انتخاب کنید</option>
+<option value="دیپلم" <?= $user['education']=='دیپلم'?'selected':'' ?>>دیپلم</option>
+<option value="کارشناسی" <?= $user['education']=='کارشناسی'?'selected':'' ?>>کارشناسی</option>
+<option value="کارشناسی ارشد" <?= $user['education']=='کارشناسی ارشد'?'selected':'' ?>>کارشناسی ارشد</option>
+<option value="دکتری" <?= $user['education']=='دکتری'?'selected':'' ?>>دکتری</option>
+</select>
+
+<label>شغل</label>
+<input type="text" name="job" value="<?= htmlspecialchars($user['job']) ?>" placeholder="مثال: مهندس نرم‌افزار">
+
+<label>سن</label>
+<input type="number" name="age" value="<?= (int)$user['age'] ?>" min="10" max="120" placeholder="مثال: 30">
+
+<label>شهر</label>
+<input type="text" name="city" value="<?= htmlspecialchars($user['city']) ?>" placeholder="مثال: تهران">
+
+<label>رزومه</label>
+<textarea name="resume" rows="6" maxlength="3000" placeholder="حداکثر 500 کلمه"><?= htmlspecialchars($user['resume']) ?></textarea>
+
+<button type="submit">ذخیره تغییرات</button>
+</form>
+</div>
+
+<?php if (!empty($user['created_at']) && ($profile_created_timestamp = strtotime($user['created_at'])) !== false): ?>
+<?php [$profile_jy, $profile_jm, $profile_jd] = profile_gregorian_to_jalali((int)date('Y', $profile_created_timestamp), (int)date('n', $profile_created_timestamp), (int)date('j', $profile_created_timestamp)); ?>
+<p><strong>تاریخ ایجاد پروفایل:</strong> <?= profile_persian_digits(sprintf('%04d/%02d/%02d', $profile_jy, $profile_jm, $profile_jd)) ?></p>
+<?php endif; ?>
+<p><strong>نام کاربری:</strong> <?= htmlspecialchars($user['username']) ?></p>
+<p><strong>شماره همراه:</strong> <?= htmlspecialchars($user['phone']) ?></p>
+<p><strong>شماره ملی:</strong> <?= htmlspecialchars($user['national_id']) ?></p>
+<?php if($user['gender']): ?><p><strong>جنسیت:</strong> <?= htmlspecialchars($user['gender']) ?></p><?php endif; ?>
+<?php if($user['education']): ?><p><strong>تحصیلات:</strong> <?= htmlspecialchars($user['education']) ?></p><?php endif; ?>
+<?php if($user['job']): ?><p><strong>شغل:</strong> <?= htmlspecialchars($user['job']) ?></p><?php endif; ?>
+<?php if($user['age']): ?><p><strong>سن:</strong> <?= (int)$user['age'] ?></p><?php endif; ?>
+<?php if($user['city']): ?><p><strong>شهر:</strong> <?= htmlspecialchars($user['city']) ?></p><?php endif; ?>
+<?php if($user['resume']): ?><p><strong>رزومه:</strong> <?= nl2br(htmlspecialchars($user['resume'])) ?></p><?php endif; ?>
+</div>
 
 <details class="community-management" id="join-community" <?= isset($_GET['join_community']) ? 'open' : '' ?>>
-<summary>➕ عضویت در جامعه یا ایجاد جامعه جدید</summary>
+<summary>➕ عضویت در جامعه</summary>
 
 <!-- عضویت در جوامع موجود -->
 <div class="box">
@@ -516,52 +755,6 @@ $is_child = !empty($nc['parent_community_id']);
 </form>
 </div>
 
-<!-- ایجاد جامعه جدید -->
-<div class="box">
-<h3>ایجاد جامعه جدید</h3>
-<form action="create_community.php" method="post">
-<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($community_hierarchy_csrf, ENT_QUOTES, 'UTF-8') ?>">
-<label>نام جامعه*</label>
-<input type="text" name="community_name" required>
-
-<label>نوع جامعه*</label>
-<select name="community_type" id="communityType" required>
-    <option value="کشور">کشور</option>
-    <option value="شهر">شهر</option>
-    <option value="روستا یا منطقه">روستا یا منطقه</option>
-    <option value="کارخانه یا محل کار">کارخانه یا محل کار</option>
-    <option value="دانشگاه یا مرکز آموزشی">دانشگاه یا مرکز آموزشی</option>
-    <option value="سازمان یا نهاد">سازمان یا نهاد</option>
-    <option value="گروه با هدف مشترک" selected>گروه با هدف مشترک</option>
-    <option value="سایر">سایر</option>
-</select>
-<input type="text" name="community_type_custom" id="communityTypeCustom" maxlength="100" placeholder="نوع جامعه را بنویسید" style="display:none;margin-top:8px;">
-
-<label>وظایف و رویکردها*</label>
-<textarea name="community_approach" required></textarea>
-
-<label>
-<input type="checkbox" name="join_now" value="1"> همین الان عضو شوم
-</label>
-
-<button type="submit">✅ ایجاد جامعه</button>
-</form>
-<script>
-(function () {
-    const typeSelect = document.getElementById('communityType');
-    const customType = document.getElementById('communityTypeCustom');
-    if (!typeSelect || !customType) return;
-    function updateCustomType() {
-        const isOther = typeSelect.value === 'سایر';
-        customType.style.display = isOther ? 'block' : 'none';
-        customType.required = isOther;
-        if (!isOther) customType.value = '';
-    }
-    typeSelect.addEventListener('change', updateCustomType);
-    updateCustomType();
-})();
-</script>
-</div>
 </details>
 
 <div style="text-align:center;margin-top:20px;">
@@ -569,5 +762,15 @@ $is_child = !empty($nc['parent_community_id']);
 </div>
 
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const menu = document.querySelector('.profile-quick-menu-items');
+    if (!menu) return;
+    ['join-community'].forEach(function (id) {
+        const section = document.getElementById(id);
+        if (section) menu.appendChild(section);
+    });
+});
+</script>
 </body>
 </html>
