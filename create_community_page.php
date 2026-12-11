@@ -12,14 +12,14 @@ $csrf = $_SESSION['community_hierarchy_csrf'];
 
 // فهرست عمومی جامعه‌ها برای پیشنهاد موارد نزدیک هنگام ایجاد جامعه
 $similarity_communities = [];
-$similarity_result = $conn->query("SELECT id, name, approach, community_type FROM communities ORDER BY name");
+$similarity_result = $conn->query("SELECT id, name, approach FROM communities ORDER BY name");
 if ($similarity_result) {
     while ($similarity_row = $similarity_result->fetch_assoc()) {
         $similarity_communities[] = [
             'id' => (int)$similarity_row['id'],
             'name' => (string)$similarity_row['name'],
             'approach' => (string)$similarity_row['approach'],
-            'type' => (string)$similarity_row['community_type']
+            'type' => ''
         ];
     }
     $similarity_result->free();
