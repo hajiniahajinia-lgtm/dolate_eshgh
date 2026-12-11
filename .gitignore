@@ -1,0 +1,18 @@
+# Host-specific and secret configuration
+/db.php
+/migration_config.php
+/.env
+/.env.*
+/config.local.php
+
+# Backups and local database dumps
+*.zip
+*.bak
+*.backup
+*.log
+/backup*.sql
+/dolate_eshgh1.sql
+
+# Local temporary files
+.DS_Store
+Thumbs.db

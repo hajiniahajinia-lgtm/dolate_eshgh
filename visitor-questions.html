@@ -3,8 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="طرح پرسش درباره فلسفه، اهداف و سازوکارهای دولت عشق و مشاهده پاسخ‌های منتشرشده.">
-<title>پرسش‌ها و پاسخ‌ها | دولت عشق</title>
+<meta name="description" content="پرسش‌ها و پاسخ‌ها درباره اهداف، امکانات و سازوکار سامانه نه به من؛ پرسش خود را مطرح کنید.">
+<link rel="canonical" href="https://nabeman.ir/visitor-questions.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nabeman.ir/visitor-questions.html">
+<meta property="og:title" content="پرسش‌ها و پاسخ‌ها | نه به من">
+<meta property="og:description" content="پرسش و پاسخ درباره سامانه نه به من">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="پرسش‌ها و پاسخ‌ها | نه به من">
+<meta name="twitter:description" content="پرسش و پاسخ درباره سامانه نه به من">
+<title>پرسش‌ها و پاسخ‌ها | نه به من</title>
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;min-width:0;max-width:100%;margin:0;padding:0;overflow-x:hidden}
@@ -54,18 +62,18 @@ img,video,iframe,svg,canvas,pre,table{max-width:100%}
 </head>
 <body>
 <header>
-<h1>پرسش‌ها و پاسخ‌ها</h1>
-<p>پرسش‌های خود را درباره فلسفه، اهداف و سازوکارهای دولت عشق مطرح کنید و پاسخ‌های منتشرشده را بخوانید.</p>
+<h1>پرسش‌ها و پاسخ‌ها درباره نه به من</h1>
+<p>پرسش‌های خود را درباره اهداف، امکانات و سازوکارهای نه به من و شیوه مشارکت جمعی مطرح کنید و پاسخ‌های منتشرشده را بخوانید.</p>
 </header>
 <nav aria-label="پیوندهای صفحه">
-<a class="button primary" href="about.html">بازگشت به آشنایی بیشتر</a>
-<a href="index.html">صفحه اصلی</a>
+<a class="button primary" href="introduction.html">معرفی سامانه نه به من</a>
+<a href="/">صفحه اصلی</a>
 </nav>
 <main>
 <article>
 <section>
 <h2>پرسش خود را مطرح کنید</h2>
-<p>اگر درباره فلسفه، اهداف یا سازوکارهای دولت عشق پرسشی دارید، آن را در این بخش مطرح کنید. پرسش شما پس از بررسی و تأیید بنیان‌گذار برای همگان نمایش داده می‌شود. پاسخ‌ها نیز تنها پس از نگارش و انتشار بنیان‌گذار در دسترس عموم قرار می‌گیرند.</p>
+<p>اگر درباره اهداف، اصول، امکانات یا سازوکارهای نه به من پرسشی دارید، آن را در این بخش مطرح کنید. پرسش شما پس از بررسی و تأیید مدیر سامانه برای همگان نمایش داده می‌شود. پاسخ‌ها نیز پس از نگارش و انتشار در دسترس عموم قرار می‌گیرند.</p>
 <form class="aq-form" id="aq-question-form" hidden>
 <label for="aq-name">نام نمایشی (اختیاری)</label>
 <input id="aq-name" name="display_name" maxlength="80" autocomplete="name" placeholder="نامی که مایلید نمایش داده شود">
@@ -77,14 +85,14 @@ img,video,iframe,svg,canvas,pre,table{max-width:100%}
 </form>
 <div class="aq-list" id="aq-public-list" aria-live="polite"><p>در حال دریافت پرسش‌ها...</p></div>
 <div class="aq-admin" id="aq-admin" hidden>
-<h3>مدیریت پرسش‌ها — ویژه بنیان‌گذار</h3>
+<h3>مدیریت پرسش‌ها — ویژه مدیر سامانه</h3>
 <p>در این قسمت می‌توانید پرسش‌ها را تأیید یا رد کنید و برای پرسش‌های تأییدشده پاسخ بنویسید، پیش‌نویس را ذخیره کنید یا پاسخ را منتشر کنید.</p>
 <div id="aq-admin-list"></div>
 </div>
 </section>
 </article>
 </main>
-<footer>دولت عشق — گفت‌وگو، پرسش‌گری و روشن‌ترشدن مسیر با مشارکت همگانی</footer>
+<footer>نه به من — گفت‌وگو، پرسش‌گری و روشن‌تر شدن مسیر با مشارکت همگانی</footer>
 <script>
 (() => {
   const api = 'about_questions_api.php';
@@ -127,7 +135,7 @@ img,video,iframe,svg,canvas,pre,table{max-width:100%}
       card.append(make('p', 'aq-question-text', item.question_text));
       if (item.answer_text) {
         const answer = make('div', 'aq-answer');
-        answer.append(make('strong', '', 'پاسخ بنیان‌گذار'));
+        answer.append(make('strong', '', 'پاسخ مدیر سامانه'));
         answer.append(make('div', 'aq-answer-text', item.answer_text));
         card.append(answer);
       }
@@ -168,7 +176,7 @@ img,video,iframe,svg,canvas,pre,table{max-width:100%}
         const answer = make('textarea');
         answer.setAttribute('aria-label', 'پاسخ پرسش شماره ' + item.id);
         answer.maxLength = 6000;
-        answer.placeholder = 'پاسخ بنیان‌گذار...';
+        answer.placeholder = 'پاسخ مدیر سامانه...';
         answer.value = item.answer_text || '';
         const saveDraft = make('button', '', 'ذخیره پیش‌نویس');
         saveDraft.type = 'button';
