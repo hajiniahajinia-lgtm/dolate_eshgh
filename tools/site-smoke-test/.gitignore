@@ -1,0 +1,4 @@
+test_accounts.local.json
+*.local.json
+*.tmp
+__pycache__/
