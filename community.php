@@ -1,5 +1,5 @@
 <?php
-// Safe deployment marker: Na Be Man branding update.
+// Safe deployment marker: Na Be Man branding update verified.
 session_start();
 include __DIR__ . "/db.php";
 
