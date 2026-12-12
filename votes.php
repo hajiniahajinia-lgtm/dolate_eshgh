@@ -1,5 +1,5 @@
 <?php
-// Brand rollout: visible project name is «نه به من».
+// Brand rollout verified: visible project name is «نه به من».
 // votes.php - یک فایل کامل: PHP + HTML + JS
 // در محیط هاست خطاها به کاربر نمایش داده نشوند؛ جزئیات در لاگ سرور ثبت می‌شوند.
 ini_set('display_errors', 0);
