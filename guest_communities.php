@@ -27,7 +27,7 @@ function guest_h($value) {
 </head>
 <body><main class="wrap">
 <section class="panel">
-<h1 style="margin:0 0 8px;font-size:24px">گشت‌وگذار در جامعه‌های نه به من</h1>
+<h1 style="margin:0 0 8px;font-size:24px">گشت‌وگذار در جامعه‌های <strong>نه به من</strong></h1>
 <p>بدون ثبت‌نام، جامعه‌ها، موضوعات و ایده‌ها را ببینید. برای رأی‌دادن یا هرگونه مشارکت، لازم است وارد حساب شوید یا ثبت‌نام کنید.</p>
 <div class="actions">
 <a class="btn" href="register.php">ثبت‌نام</a>
