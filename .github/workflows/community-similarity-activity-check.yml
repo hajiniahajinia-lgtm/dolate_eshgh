@@ -1,0 +1,40 @@
+name: Community similarity and activity checks
+
+on:
+  push:
+    branches:
+      - review/community-similarity-activity
+    paths:
+      - 'create_community_page.php'
+      - 'community_stats.php'
+      - 'tests/community_similarity_activity_contract_test.php'
+      - '.github/workflows/community-similarity-activity-check.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'create_community_page.php'
+      - 'community_stats.php'
+      - 'tests/community_similarity_activity_contract_test.php'
+      - '.github/workflows/community-similarity-activity-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  php-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+      - name: Check PHP syntax
+        run: |
+          php -l create_community_page.php
+          php -l community_stats.php
+          php -l tests/community_similarity_activity_contract_test.php
+      - name: Verify community similarity and activity contract
+        run: php tests/community_similarity_activity_contract_test.php

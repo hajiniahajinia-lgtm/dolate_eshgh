@@ -1,0 +1,30 @@
+name: Site smoke-test tool checks
+
+on:
+  push:
+    branches:
+      - review/safe-site-smoke-test
+    paths:
+      - "tools/site-smoke-test/**"
+      - ".github/workflows/site-smoke-test-check.yml"
+  pull_request:
+    paths:
+      - "tools/site-smoke-test/**"
+      - ".github/workflows/site-smoke-test-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python files
+        run: python -m py_compile tools/site-smoke-test/site_smoke_test.py tools/site-smoke-test/test_site_smoke_test.py tools/site-smoke-test/site_explorer.py tools/site-smoke-test/test_site_explorer.py
+      - name: Run isolated unit tests
+        working-directory: tools/site-smoke-test
+        run: python -m unittest -v
