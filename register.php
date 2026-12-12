@@ -228,7 +228,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>ثبت نام — دولت عشق</title>
+        <title>ثبت نام — نه به من</title>
         <style>
             /* ساده و ریسپانسیو برای موبایل */
             :root { --accent: #2065d1; --muted: #bbb; --card: #fff; }
@@ -273,7 +273,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h2>ثبت نام</h2>
 
         <div class="intro-box">
-            <h3 style="margin:0 0 8px 0">🌸 سامانه دولت عشق</h3>
+            <h3 style="margin:0 0 8px 0">🌸 سامانه نه به من</h3>
             <p style="margin:0 0 8px 0; font-size:14px; line-height:1.5">
                 پلتفرمی برای ثبت و اولویت‌بندی ایده‌ها. کاربران می‌توانند ایده ثبت کنند، رأی دهند و موضوعات مهم را دنبال کنند.
             </p>
