@@ -782,7 +782,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <a class="community-search-button" href="search.php?community_id=<?= (int)$community_id ?>">🔎 سرچ در این جامعه</a>
     <?php if ($central_community_id > 0 && $central_community_id !== (int)$community_id): ?>
-      <a href="community.php?id=<?= (int)$central_community_id ?>" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#147d64;color:#fff!important;text-decoration:none;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:bold;white-space:nowrap;box-sizing:border-box;box-shadow:0 2px 7px rgba(0,0,0,.15);">🌐 جامعه دولت عشق</a>
+      <a href="community.php?id=<?= (int)$central_community_id ?>" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#147d64;color:#fff!important;text-decoration:none;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:bold;white-space:nowrap;box-sizing:border-box;box-shadow:0 2px 7px rgba(0,0,0,.15);">🌐 جامعه نه به من</a>
     <?php endif; ?>
 
   </div>
