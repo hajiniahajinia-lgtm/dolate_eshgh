@@ -88,7 +88,7 @@ if ($community_id > 0) {
     $cstmt->close();
 }
 
-// جامعه مرکزی دولت عشق: عضویت همه کاربران واردشده را بدون ایجاد رکورد تکراری تضمین می‌کنیم.
+// جامعهٔ مرکزی: عضویت همه کاربران واردشده را بدون ایجاد رکورد تکراری تضمین می‌کنیم.
 $central_community_id = 0;
 $central_lookup = $conn->prepare("SELECT id FROM communities WHERE name = ? ORDER BY id ASC LIMIT 1");
 if ($central_lookup) {
