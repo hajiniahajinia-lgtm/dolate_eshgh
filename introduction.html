@@ -30,8 +30,19 @@ a{color:var(--green)}
 .eyebrow{display:inline-block;border:1px solid #ffffff55;border-radius:30px;padding:3px 13px;font-size:13px;color:#e6f5e9}
 h1{font-size:clamp(30px,5vw,54px);line-height:1.55;margin:14px 0}
 .hero p{font-size:18px;max-width:650px;color:#edf7ef}
-.hero-art{background:#ffffff12;border:1px solid #ffffff24;border-radius:28px;padding:18px;min-height:260px;display:flex;align-items:center;justify-content:center}
-.hero-art svg{width:100%;max-width:390px;height:auto}
+.hero-art{border:1px solid #ffffff35;border-radius:28px;overflow:hidden;min-height:300px;box-shadow:0 18px 45px #092b1b55;background:#ffffff12}
+.hero-art img{display:block;width:100%;height:100%;min-height:300px;object-fit:cover}
+.photo-story{padding:48px 0 56px;background:#f0f5ef}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.photo-card{margin:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #183d2410}
+.photo-card img{display:block;width:100%;height:220px;object-fit:cover}
+.photo-card figcaption{padding:15px 18px;color:var(--ink)}
+.photo-card strong{display:block;color:var(--green-dark);font-size:17px;margin-bottom:4px}
+.photo-card span{display:block;color:var(--muted);font-size:14px;line-height:1.9}
+.photo-credit{display:block;margin-top:8px;color:#7a8a7e;font-size:11px}
+.photo-credit a{color:inherit}
+@media(max-width:800px){.photo-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.photo-story{padding:34px 0}.photo-grid{grid-template-columns:1fr}.photo-card img{height:210px}.hero-art img{min-height:220px}}
 .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
 .btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:bold;border:1px solid transparent}
 .btn-light{background:#fff;color:var(--green-dark)}
@@ -99,17 +110,31 @@ footer{padding:22px 0;text-align:center;color:var(--muted);font-size:13px}
 <a class="btn btn-outline" href="guest_communities.php">دیدن جوامع</a>
 </div>
 </div>
-<div class="hero-art" aria-label="تصویر مفهومی مشارکت جمعی">
-<svg viewBox="0 0 420 300" role="img" aria-label="افراد و ایده‌ها در یک شبکه مشترک">
-<circle cx="210" cy="150" r="105" fill="#ffffff12" stroke="#ffffff55" stroke-width="2" stroke-dasharray="5 8"/>
-<g stroke="#cce8d2" stroke-width="3" opacity=".9"><path d="M210 150L92 80M210 150L330 78M210 150L335 225M210 150L92 225"/></g>
-<g fill="#fff"><circle cx="92" cy="80" r="30"/><circle cx="330" cy="78" r="30"/><circle cx="335" cy="225" r="30"/><circle cx="92" cy="225" r="30"/></g>
-<g fill="#216b45"><circle cx="92" cy="71" r="9"/><path d="M73 96q19-28 38 0" fill="none" stroke="#216b45" stroke-width="8" stroke-linecap="round"/><circle cx="330" cy="69" r="9"/><path d="M311 94q19-28 38 0" fill="none" stroke="#216b45" stroke-width="8" stroke-linecap="round"/><circle cx="335" cy="216" r="9"/><path d="M316 241q19-28 38 0" fill="none" stroke="#216b45" stroke-width="8" stroke-linecap="round"/><circle cx="92" cy="216" r="9"/><path d="M73 241q19-28 38 0" fill="none" stroke="#216b45" stroke-width="8" stroke-linecap="round"/></g>
-<circle cx="210" cy="150" r="54" fill="#f4d875" stroke="#fff" stroke-width="5"/>
-<path d="M185 151l17 17 34-38" fill="none" stroke="#216b45" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-<g fill="#fff"><rect x="173" y="34" width="74" height="30" rx="15"/><rect x="174" y="236" width="72" height="30" rx="15"/></g>
-<g fill="#216b45" font-size="15" font-family="Tahoma" text-anchor="middle"><text x="210" y="54">ایده</text><text x="210" y="256">همکاری</text></g>
-</svg>
+<div class="hero-art">
+<img src="https://images.pexels.com/photos/7495293/pexels-photo-7495293.jpeg?auto=compress&amp;dpr=1&amp;h=900&amp;w=1200" alt="گروهی از افراد در حال گفت‌وگو و تبادل نظر دور یک میز" fetchpriority="high">
+</div>
+</div>
+</section>
+
+<section class="photo-story" aria-labelledby="real-life-title">
+<div class="wrap">
+<div class="section-head">
+<h2 id="real-life-title">مشارکت جمعی در زندگی واقعی</h2>
+<p>همکاری فقط یک مفهوم یا نمودار نیست؛ در گفت‌وگوهای روزمره، کمک به یکدیگر و مراقبت مشترک از محیط زندگی دیده می‌شود.</p>
+</div>
+<div class="photo-grid">
+<figure class="photo-card">
+<img src="https://images.pexels.com/photos/3184311/pexels-photo-3184311.jpeg?auto=compress&amp;dpr=1&amp;h=750&amp;w=1260" alt="چند نفر که دور یک میز درباره یک موضوع مشترک گفت‌وگو و بررسی می‌کنند" loading="lazy">
+<figcaption><strong>گفت‌وگو و بررسی مسئله‌ها</strong><span>شنیدن دیدگاه‌های مختلف و کنار هم گذاشتن تجربه‌ها، آغاز شناختی دقیق‌تر از مسئله است.</span><small class="photo-credit">عکس: <a href="https://www.pexels.com/@fauxels/" target="_blank" rel="noopener">fauxels / Pexels</a></small></figcaption>
+</figure>
+<figure class="photo-card">
+<img src="https://images.pexels.com/photos/5029923/pexels-photo-5029923.jpeg?auto=compress&amp;dpr=1&amp;h=900&amp;w=700" alt="گروهی از داوطلبان با همکاری یکدیگر نهالی می‌کارند" loading="lazy">
+<figcaption><strong>مراقبت از طبیعت و منابع مشترک</strong><span>کار جمعی برای کاشت درخت و نگهداری از محیط زیست، نمونه‌ای ملموس از مسئولیت مشترک است.</span><small class="photo-credit">عکس: <a href="https://www.pexels.com/@annashvets/" target="_blank" rel="noopener">Anna Shvets / Pexels</a></small></figcaption>
+</figure>
+<figure class="photo-card">
+<img src="https://images.pexels.com/photos/6995220/pexels-photo-6995220.jpeg?auto=compress&amp;dpr=1&amp;h=750&amp;w=1100" alt="داوطلبان در حال آماده‌سازی و توزیع کمک‌های غذایی برای افراد نیازمند" loading="lazy">
+<figcaption><strong>همیاری و پشتیبانی از یکدیگر</strong><span>رسیدگی به نیازهای واقعی مردم، از همدلی و همکاری عملی در جامعه شکل می‌گیرد.</span><small class="photo-credit">عکس: <a href="https://www.pexels.com/@juliacam/" target="_blank" rel="noopener">Julia M Cameron / Pexels</a></small></figcaption>
+</figure>
 </div>
 </div>
 </section>
