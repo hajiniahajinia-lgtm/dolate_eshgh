@@ -9,6 +9,21 @@ if (empty($_SESSION['community_hierarchy_csrf'])) {
     $_SESSION['community_hierarchy_csrf'] = bin2hex(random_bytes(32));
 }
 $csrf = $_SESSION['community_hierarchy_csrf'];
+
+// فهرست عمومی جامعه‌ها برای پیشنهاد موارد نزدیک هنگام ایجاد جامعه
+$similarity_communities = [];
+$similarity_result = $conn->query("SELECT id, name, approach FROM communities ORDER BY name");
+if ($similarity_result) {
+    while ($similarity_row = $similarity_result->fetch_assoc()) {
+        $similarity_communities[] = [
+            'id' => (int)$similarity_row['id'],
+            'name' => (string)$similarity_row['name'],
+            'approach' => (string)$similarity_row['approach'],
+            'type' => ''
+        ];
+    }
+    $similarity_result->free();
+}
 ?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -49,6 +64,11 @@ button{border:0;background:#2065d1;color:#fff;font-weight:bold;cursor:pointer;ma
 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8'); ?>">
 <label for="community_name">نام جامعه*</label>
 <input id="community_name" type="text" name="community_name" required>
+<div id="similarCommunitySuggestions" style="display:none;margin:8px 0;padding:12px;border:1px solid #c9d9eb;border-radius:8px;background:#f5f9ff;line-height:1.9">
+<strong style="display:block;margin-bottom:6px">جامعه‌های نزدیک به موضوع شما</strong>
+<p style="font-size:12px;color:#596579;margin:0 0 7px">این پیشنهادها فقط برای آگاهی و انتخاب سنجیده‌تر هستند و مانع ایجاد جامعه مستقل نمی‌شوند.</p>
+<div id="similarCommunityList"></div>
+</div>
 <label for="communityType">نوع جامعه*</label>
 <select name="community_type" id="communityType" required>
 <option value="کشور">کشور</option>
@@ -70,6 +90,59 @@ button{border:0;background:#2065d1;color:#fff;font-weight:bold;cursor:pointer;ma
 </div>
 <script>
 (function(){
+ const communities = <?= json_encode($similarity_communities, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
+ const nameInput = document.getElementById('community_name');
+ const approachInput = document.getElementById('community_approach');
+ const suggestionBox = document.getElementById('similarCommunitySuggestions');
+ const suggestionList = document.getElementById('similarCommunityList');
+ function normalizeText(value){
+  return String(value || '').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک')
+   .replace(/[\u200c\u200d]/g,' ').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+ }
+ function tokens(value){return normalizeText(value).split(' ').filter(word=>word.length>2);}
+ function score(inputTokens,candidateTokens){
+  if(!inputTokens.length||!candidateTokens.length)return 0;
+  const candidateSet=new Set(candidateTokens);
+  const uniqueInput=new Set(inputTokens);
+  let matches=0;
+  uniqueInput.forEach(word=>{if(candidateSet.has(word))matches++;});
+  return matches/uniqueInput.size;
+ }
+ function updateSimilarCommunities(){
+  if(!nameInput||!approachInput||!suggestionBox||!suggestionList)return;
+  const nameTokens=tokens(nameInput.value);
+  const approachTokens=tokens(approachInput.value);
+  if(!nameTokens.length&&!approachTokens.length){suggestionBox.style.display='none';return;}
+  const normalizedName=normalizeText(nameInput.value);
+  const ranked=communities.map(item=>{
+   const exactName=normalizedName!==''&&normalizedName===normalizeText(item.name);
+   const nameScore=score(nameTokens,tokens(item.name));
+   const approachScore=score(approachTokens,tokens(item.approach));
+   return {item,exactName,score:exactName?1:(nameScore*0.65)+(approachScore*0.35)};
+  }).filter(row=>row.score>=0.12)
+    .sort((a,b)=>Number(b.exactName)-Number(a.exactName)||b.score-a.score)
+    .slice(0,5);
+  suggestionList.textContent='';
+  if(!ranked.length){suggestionBox.style.display='none';return;}
+  ranked.forEach(row=>{
+   const wrapper=document.createElement('div');
+   const link=document.createElement('a');
+   link.href='search.php?q='+encodeURIComponent(row.item.name);
+   link.textContent=row.item.name;
+   link.style.cssText='display:block;padding:7px 0;border-top:1px solid #e2eaf3';
+   const detail=document.createElement('div');
+   detail.textContent=row.item.type||'جامعه موجود';
+   detail.style.cssText='font-size:11px;color:#667085;font-weight:normal';
+   wrapper.appendChild(link);
+   wrapper.appendChild(detail);
+   suggestionList.appendChild(wrapper);
+  });
+  suggestionBox.style.display='block';
+ }
+ if(nameInput&&approachInput){
+  nameInput.addEventListener('input',updateSimilarCommunities);
+  approachInput.addEventListener('input',updateSimilarCommunities);
+ }
  const typeSelect=document.getElementById('communityType');
  const customType=document.getElementById('communityTypeCustom');
  function updateCustomType(){
