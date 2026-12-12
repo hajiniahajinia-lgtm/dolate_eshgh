@@ -274,7 +274,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h2>ثبت نام</h2>
 
         <div class="intro-box">
-            <h3 style="margin:0 0 8px 0">🌸 سامانه نه به من</h3>
+            <h3 style="margin:0 0 8px 0">🌸 سامانه <strong>نه به من</strong></h3>
             <p style="margin:0 0 8px 0; font-size:14px; line-height:1.5">
                 پلتفرمی برای ثبت و اولویت‌بندی ایده‌ها. کاربران می‌توانند ایده ثبت کنند، رأی دهند و موضوعات مهم را دنبال کنند.
             </p>
