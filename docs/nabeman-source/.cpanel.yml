@@ -1,0 +1,6 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/azarkham/public_html/nabeman.ir/
+    - /bin/mkdir -p "$DEPLOYPATH"
+    - /usr/bin/find . -maxdepth 1 -type f ! -name '.cpanel.yml' ! -name '.gitignore' ! -name 'README.md' ! -name 'test-nabeman.html' ! -name '*.sql' ! -name '*.zip' ! -name '*.bak' ! -name '*.log' ! -name '*.md' ! -name '.env*' ! -iname 'db.php' ! -iname 'config.php' -exec /bin/cp -p {} "$DEPLOYPATH" \;
