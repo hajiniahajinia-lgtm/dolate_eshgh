@@ -147,7 +147,7 @@ h2{font-size:18px;margin:0 0 10px}.result{padding:12px 0;border-bottom:1px solid
 <?php else: ?>
 <?php if ($search_error): ?><section class="panel"><p>در خواندن بعضی نتایج مشکلی پیش آمد. لطفاً دوباره تلاش کنید.</p></section><?php endif; ?>
 <?php if ($community_id === 0 && $mission_match): ?>
-<section class="panel"><h2>مأموریت و کارکرد نه به من</h2><div class="result"><?= search_h($mission_text) ?><p><a class="result-title" href="about.html">آشنایی عمیق‌تر با مفاهیم و علت ایجاد نه به من ←</a></p></div></section>
+<section class="panel"><h2>مأموریت و کارکرد <strong>نه به من</strong></h2><div class="result"><?= search_h($mission_text) ?><p><a class="result-title" href="about.html">آشنایی عمیق‌تر با مفاهیم و علت ایجاد <strong>نه به من</strong> ←</a></p></div></section>
 <?php endif; ?>
 <?php if ($community_id === 0): ?><section class="panel"><h2>جامعه‌ها (<?= count($communities) ?>)</h2>
 <?php if (!$communities): ?><p class="empty">جامعه‌ای پیدا نشد.</p><?php endif; ?>
@@ -167,9 +167,9 @@ h2{font-size:18px;margin:0 0 10px}.result{padding:12px 0;border-bottom:1px solid
 </div>
 <?php endforeach; ?>
 </section>
-<section class="panel"><h2>کاربران نه به من (<?= count($users) ?>)</h2>
+<section class="panel"><h2>کاربران <strong>نه به من</strong> (<?= count($users) ?>)</h2>
 <?php if (!$users): ?><p class="empty">کاربری با این نام پیدا نشد.</p><?php endif; ?>
-<?php foreach ($users as $item): ?><div class="result"><strong><?= search_h($item['username']) ?></strong><div class="meta">عضو نه به من</div></div><?php endforeach; ?>
+<?php foreach ($users as $item): ?><div class="result"><strong><?= search_h($item['username']) ?></strong><div class="meta">عضو <strong>نه به من</strong></div></div><?php endforeach; ?>
 </section><?php endif; ?>
 <section class="panel"><h2>موضوعات (<?= count($topics) ?>)</h2>
 <?php if (!$topics): ?><p class="empty">موضوعی پیدا نشد.</p><?php endif; ?>
