@@ -106,7 +106,7 @@ function search_excerpt($value, $limit = 220) {
     }
     return $value;
 }
-$mission_text = 'دولت عشق بستری برای مشارکت همگانی، شناخت مسائل و چالش‌ها، ارائه ایده و راه‌حل، تصمیم‌گیری جمعی و پیگیری اجرای راه‌حل‌هاست. هوش مصنوعی ابزار کمکی انسان‌هاست و جایگزین اراده و مشارکت آنان نیست.';
+$mission_text = 'نه به من بستری برای مشارکت همگانی، شناخت مسائل و چالش‌ها، ارائه ایده و راه‌حل، تصمیم‌گیری جمعی و پیگیری اجرای راه‌حل‌هاست. هوش مصنوعی ابزار کمکی انسان‌هاست و جایگزین اراده و مشارکت آنان نیست.';
 $mission_match = false;
 if ($q !== '' && $community_id === 0) {
     $mission_match = (function_exists('mb_stripos') ? mb_stripos($mission_text, $q, 0, 'UTF-8') : stripos($mission_text, $q)) !== false;
@@ -117,7 +117,7 @@ if ($q !== '' && $community_id === 0) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= $community_id > 0 ? "سرچ در این جامعه" : "سرچ در دولت عشق" ?></title>
+<title><?= $community_id > 0 ? "سرچ در این جامعه" : "سرچ در نه به من" ?></title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:16px;font-family:Tahoma,Arial,sans-serif;background:#f3f7fa;color:#263238;line-height:1.9}
 .container{max-width:900px;margin:0 auto}.top,.panel{background:#fff;border:1px solid #dce5eb;border-radius:12px;padding:18px;margin-bottom:14px}
@@ -133,8 +133,8 @@ h2{font-size:18px;margin:0 0 10px}.result{padding:12px 0;border-bottom:1px solid
 <body>
 <div class="container">
 <section class="top">
-<div class="topline"><h1>🔎 <?= $community_id > 0 ? 'سرچ در این جامعه: ' . search_h($community_name) : 'سرچ در دولت عشق' ?></h1><a class="link" href="<?= $community_id > 0 ? 'community.php?id=' . $community_id : (isset($_SESSION['user_id']) ? 'profile.php' : 'index.html') ?>">بازگشت</a></div>
-<p><?= $community_id > 0 ? 'در موضوعات و ایده‌های همین جامعه جست‌وجو کنید.' : 'در موضوعات، ایده‌ها، جامعه‌ها و مأموریت دولت عشق جست‌وجو کنید.' ?></p>
+<div class="topline"><h1>🔎 <?= $community_id > 0 ? 'سرچ در این جامعه: ' . search_h($community_name) : 'سرچ در نه به من' ?></h1><a class="link" href="<?= $community_id > 0 ? 'community.php?id=' . $community_id : (isset($_SESSION['user_id']) ? 'profile.php' : 'index.html') ?>">بازگشت</a></div>
+<p><?= $community_id > 0 ? 'در موضوعات و ایده‌های همین جامعه جست‌وجو کنید.' : 'در موضوعات، ایده‌ها، جامعه‌ها و مأموریت نه به من جست‌وجو کنید.' ?></p>
 <form class="search-form" method="get" action="search.php">
 <?php if ($community_id > 0): ?><input type="hidden" name="community_id" value="<?= (int)$community_id ?>"><?php endif; ?>
 <input type="search" name="q" value="<?= search_h($q) ?>" placeholder="عبارت موردنظر را بنویسید…" maxlength="120" autofocus>
@@ -146,7 +146,7 @@ h2{font-size:18px;margin:0 0 10px}.result{padding:12px 0;border-bottom:1px solid
 <?php else: ?>
 <?php if ($search_error): ?><section class="panel"><p>در خواندن بعضی نتایج مشکلی پیش آمد. لطفاً دوباره تلاش کنید.</p></section><?php endif; ?>
 <?php if ($community_id === 0 && $mission_match): ?>
-<section class="panel"><h2>مأموریت و کارکرد دولت عشق</h2><div class="result"><?= search_h($mission_text) ?><p><a class="result-title" href="about.html">آشنایی عمیق‌تر با مفاهیم و علت ایجاد دولت عشق ←</a></p></div></section>
+<section class="panel"><h2>مأموریت و کارکرد نه به من</h2><div class="result"><?= search_h($mission_text) ?><p><a class="result-title" href="about.html">آشنایی عمیق‌تر با مفاهیم و علت ایجاد نه به من ←</a></p></div></section>
 <?php endif; ?>
 <?php if ($community_id === 0): ?><section class="panel"><h2>جامعه‌ها (<?= count($communities) ?>)</h2>
 <?php if (!$communities): ?><p class="empty">جامعه‌ای پیدا نشد.</p><?php endif; ?>
@@ -166,9 +166,9 @@ h2{font-size:18px;margin:0 0 10px}.result{padding:12px 0;border-bottom:1px solid
 </div>
 <?php endforeach; ?>
 </section>
-<section class="panel"><h2>کاربران دولت عشق (<?= count($users) ?>)</h2>
+<section class="panel"><h2>کاربران نه به من (<?= count($users) ?>)</h2>
 <?php if (!$users): ?><p class="empty">کاربری با این نام پیدا نشد.</p><?php endif; ?>
-<?php foreach ($users as $item): ?><div class="result"><strong><?= search_h($item['username']) ?></strong><div class="meta">عضو دولت عشق</div></div><?php endforeach; ?>
+<?php foreach ($users as $item): ?><div class="result"><strong><?= search_h($item['username']) ?></strong><div class="meta">عضو نه به من</div></div><?php endforeach; ?>
 </section><?php endif; ?>
 <section class="panel"><h2>موضوعات (<?= count($topics) ?>)</h2>
 <?php if (!$topics): ?><p class="empty">موضوعی پیدا نشد.</p><?php endif; ?>
