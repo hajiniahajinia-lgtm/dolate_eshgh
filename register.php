@@ -126,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($inserted) {
-        // عضویت خودکار کاربر تازه‌ثبت‌نام‌شده در جامعه مرکزی «دولت عشق».
+        // عضویت خودکار کاربر تازه‌ثبت‌نام‌شده در جامعهٔ مرکزی.
         $new_user_id = (int)$insert_stmt->insert_id;
         $central_name = 'دولت عشق';
         $central_lookup = $conn->prepare("SELECT id FROM communities WHERE name=? ORDER BY id ASC LIMIT 1");
@@ -157,7 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $central_insert->close();
                     }
                 } else {
-                    error_log("register.php: central community named 'دولت عشق' was not found.");
+                    error_log("register.php: central community was not found.");
                 }
             }
             $central_lookup->close();
