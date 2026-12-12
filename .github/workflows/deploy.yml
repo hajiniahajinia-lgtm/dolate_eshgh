@@ -16,6 +16,13 @@ on:
       - governance.html
       - profile.php
       - create_community_page.php
+      - guest_communities.php
+      - guest_community.php
+      - register.php
+      - community_reports.php
+      - search.php
+      - votes.php
+      - migration_apply.html
   workflow_dispatch:
     inputs:
       deploy_all:

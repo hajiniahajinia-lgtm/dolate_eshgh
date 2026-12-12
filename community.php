@@ -1,5 +1,5 @@
 <?php
-// Safe deployment marker: publish the reviewed community menu update.
+// Safe deployment marker: Na Be Man branding update.
 session_start();
 include __DIR__ . "/db.php";
 
