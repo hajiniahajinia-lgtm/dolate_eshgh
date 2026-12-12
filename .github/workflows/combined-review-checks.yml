@@ -1,0 +1,58 @@
+name: Combined review checks
+
+on:
+  push:
+    branches:
+      - integration/combined-reviewed-work
+    paths:
+      - '**.php'
+      - 'tools/site-smoke-test/**'
+      - 'tests/**'
+      - '.github/workflows/combined-review-checks.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '**.php'
+      - 'tools/site-smoke-test/**'
+      - 'tests/**'
+      - '.github/workflows/combined-review-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  php-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Lint every PHP file without executing application code
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' file; do
+            php -l "$file"
+            count=$((count + 1))
+          done < <(find . -type f -name '*.php' -not -path './.git/*' -print0)
+          echo "PHP files checked: $count"
+      - name: Run community similarity and activity contract
+        run: php tests/community_similarity_activity_contract_test.php
+
+  python-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile isolated site tools
+        run: python -m py_compile tools/site-smoke-test/*.py
+      - name: Run offline unit tests
+        working-directory: tools/site-smoke-test
+        run: python -m unittest -v
