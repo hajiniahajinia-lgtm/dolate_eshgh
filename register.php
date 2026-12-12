@@ -1,5 +1,5 @@
 <?php
-// Brand rollout: visible project name is «نه به من».
+// Brand rollout verified: visible project name is «نه به من».
 // register.php
 session_start();
 include "db.php";
