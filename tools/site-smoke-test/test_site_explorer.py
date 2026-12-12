@@ -38,6 +38,7 @@ class ExplorerSafetyTests(unittest.TestCase):
             "community_stats.php?community_id=0",
             "community_stats.php?community_id=12&other=1",
             "community_stats.php?community_id=12&community_id=13",
+            "community_stats.php?community_id",
             "community_stats.php?community_id=abc",
         ):
             with self.subTest(query=query):
