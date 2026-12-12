@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Read-only, browserless explorer using the shared, opt-in site runner.
 
-Only GET requests are made, and only to a short allowlist of pages. The shared
-runner enforces HTTPS, explicit remote-host confirmation, same-origin redirects,
-and the locally saved test-account file.
+The shared runner first authenticates with the saved test account. The explorer
+then sends GET requests only to a short allowlist of pages; it never registers
+accounts or submits page forms. The runner enforces HTTPS, explicit remote-host
+confirmation, same-origin redirects, and the local account-file location.
 """
 from __future__ import annotations
 
@@ -86,7 +87,10 @@ def safe_target(base_url: str, current_url: str, href: str) -> str | None:
         return None
 
     if path == "community_stats.php":
-        query = parse_qs(target.query, keep_blank_values=True, strict_parsing=True)
+        try:
+            query = parse_qs(target.query, keep_blank_values=True, strict_parsing=True)
+        except ValueError:
+            return None
         if set(query) != {"community_id"} or len(query["community_id"]) != 1:
             return None
         community_id = query["community_id"][0]
@@ -101,8 +105,8 @@ def safe_target(base_url: str, current_url: str, href: str) -> str | None:
 
 def explore(client, base_url: str, start_paths: list[str]) -> dict:
     queue = list(dict.fromkeys(start_paths))
-    if any(path.split("?", 1)[0] not in SAFE_PATHS for path in queue):
-        raise ValueError("مسیر آغازین خارج از فهرست مجاز است.")
+    if any(path not in {"profile.php", "stats.php"} for path in queue):
+        raise ValueError("مسیر آغازین باید profile.php یا stats.php باشد.")
 
     visited: set[str] = set()
     pages: list[dict] = []
