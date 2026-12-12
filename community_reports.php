@@ -108,7 +108,7 @@ function e($value): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>گزارش‌های جامعه | دولت عشق</title>
+<title>گزارش‌های جامعه | نه به من</title>
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box}
