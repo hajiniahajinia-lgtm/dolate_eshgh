@@ -1,0 +1,32 @@
+name: Test Tetrahost SSH connection (read-only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ssh-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare SSH credentials and pinned host key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.TETRA_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.TETRA_SSH_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          test -n "$SSH_PRIVATE_KEY"
+          test -n "$SSH_KNOWN_HOSTS"
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/tetrahost_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/tetrahost_key ~/.ssh/known_hosts
+
+      - name: Test SSH authentication and inspect web root (no changes)
+        run: |
+          set -eu
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 -p 22 \
+            -i ~/.ssh/tetrahost_key azarkham@sam.tetrahost.ir \
+            'printf "SSH_AUTH_OK\n"; printf "Remote user: "; whoami; printf "Home: "; pwd; if [ -d /home/azarkham/public_html ]; then echo "NABEMAN_WEBROOT_EXISTS"; else echo "WEBROOT_NOT_FOUND"; fi'
