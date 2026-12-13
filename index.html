@@ -91,6 +91,18 @@
         .topic-types span { display:block; color:#536358; font-size:12px; line-height:1.8; }
         .guide-note { margin-top:18px; padding:14px 16px; border-right:4px solid #d6a94b; background:#fff9e9; border-radius:8px; font-size:14px; }
         .guide-actions { margin-top:18px; }
+        .guide-toggle { margin:0; }
+        .guide-toggle>summary {
+            display:block; list-style:none; cursor:pointer; padding:13px 16px;
+            border-radius:9px; background:#216b45; color:#fff; font-weight:bold;
+            text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.10);
+        }
+        .guide-toggle>summary::-webkit-details-marker { display:none; }
+        .guide-toggle>summary::marker { content:""; }
+        .guide-toggle>summary:after { content:"＋"; float:left; font-size:18px; line-height:1.5; }
+        .guide-toggle[open]>summary { border-radius:9px 9px 0 0; }
+        .guide-toggle[open]>summary:after { content:"−"; }
+        .guide-content { padding-top:16px; }
         @media (max-width: 680px) {
             header { padding: 30px 16px 26px; }
             header p { font-size: 15px; }
@@ -153,7 +165,9 @@
         </section>
 
         <section id="how-it-works" aria-labelledby="how-it-works-title">
-            <h2 id="how-it-works-title">مراحل مشارکت در <strong>نه به من</strong></h2>
+            <details class="guide-toggle">
+                <summary id="how-it-works-title">مراحل استفاده از <strong>نه به من</strong></summary>
+                <div class="guide-content">
             <p class="guide-intro">در <strong>نه به من</strong>، شما می‌توانید به جامعه‌های موجود بپیوندید یا در صورت نبودن جمعی متناسب با نیازتان، جامعه‌ای تازه ایجاد کنید. سپس مشارکت از یک موضوع یا نیاز واقعی آغاز می‌شود؛ موضوعی که می‌تواند قانون‌محور، اجرایی یا دانش‌محور باشد و با هم‌اندیشی، انتخاب مسیر مناسب و پیگیری نتیجه ادامه پیدا کند. لازم نیست متخصص همه موضوعات باشید؛ تجربه، پرسش و دیدگاه سازنده هر فرد می‌تواند به کامل‌تر شدن تصمیم جمعی کمک کند.</p>
 
             <div class="steps-grid">
