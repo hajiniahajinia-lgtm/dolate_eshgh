@@ -88,6 +88,19 @@ if ($community_id > 0) {
     $cstmt->close();
 }
 
+// جامعهٔ ویژهٔ منشور بنیادین؛ مقصد دکمهٔ منوی سه‌خطی بر اساس نام جامعه پیدا می‌شود.
+$charter_community_id = 0;
+$charter_lookup = $conn->prepare("SELECT id FROM communities WHERE name = ? ORDER BY id ASC LIMIT 1");
+if ($charter_lookup) {
+    $charter_name = 'منشور بنیادین';
+    $charter_lookup->bind_param("s", $charter_name);
+    if ($charter_lookup->execute()) {
+        $charter_row = $charter_lookup->get_result()->fetch_assoc();
+        $charter_community_id = (int)($charter_row['id'] ?? 0);
+    }
+    $charter_lookup->close();
+}
+
 // جامعهٔ مرکزی: عضویت همه کاربران واردشده را بدون ایجاد رکورد تکراری تضمین می‌کنیم.
 $central_community_id = 0;
 $central_lookup = $conn->prepare("SELECT id FROM communities WHERE name = ? ORDER BY id ASC LIMIT 1");
@@ -765,7 +778,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <details class="community-quick-menu">
     <summary aria-label="باز کردن منوی جامعه" title="منوی جامعه">☰</summary>
     <nav class="community-quick-menu-items" aria-label="دسترسی‌های جامعه">
-      <a href="community_charter_amendments.php">📜 منشور بنیادین</a>
+      <a href="community.php?id=<?= (int)$charter_community_id ?>">📜 منشور بنیادین</a>
       <a href="finance.php?community_id=<?= (int)$community_id ?>">🏦 بانک مالی و اموال جامعه</a>
       <a href="donations.php?community_id=<?= (int)$community_id ?>" style="background:#16845b;">🤝 کمک مالی به جامعه</a>
       <a href="knowledge_library.php?community_id=<?= (int)$community_id ?>" style="background:#2874a6;">📚 کتابخانه دانش همین جامعه</a>
