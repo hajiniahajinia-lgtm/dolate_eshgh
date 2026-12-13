@@ -9,6 +9,20 @@ if (!isset($_SESSION['user_id'])) {
 
 $user_id = (int)$_SESSION['user_id'];
 
+// جامعهٔ ویژهٔ منشور بنیادین؛ مقصد دکمهٔ پروفایل بر اساس نام دقیق جامعه پیدا می‌شود.
+$charter_community_id = 0;
+$charter_lookup = $conn->prepare("SELECT id FROM communities WHERE name=? ORDER BY id ASC LIMIT 1");
+if ($charter_lookup) {
+    $charter_name = 'منشور بنیادین';
+    $charter_lookup->bind_param("s", $charter_name);
+    if ($charter_lookup->execute()) {
+        $charter_row = $charter_lookup->get_result()->fetch_assoc();
+        $charter_community_id = (int)($charter_row['id'] ?? 0);
+    }
+    $charter_lookup->close();
+}
+
+
 // عضویت خودکار کاربران قدیمی نیز از زمان ورود به پروفایل در جامعه مرکزی تضمین می‌شود.
 $central_name = 'دولت عشق';
 $central_lookup = $conn->prepare("SELECT id FROM communities WHERE name=? ORDER BY id ASC LIMIT 1");
@@ -320,7 +334,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <details class="profile-quick-menu">
 <summary aria-label="باز کردن منوی پروفایل" title="منوی پروفایل">☰</summary>
 <nav class="profile-quick-menu-items" aria-label="دسترسی‌های پروفایل">
-<a href="community_charter_amendments.php">📜 منشور بنیادین سامانه</a>
+<a href="community.php?id=<?= (int)$charter_community_id ?>">📜 منشور بنیادین سامانه</a>
 <a href="knowledge_library.php">📚 کتابخانه دانش جمعی</a>
 <a href="expertise.php">🎓 شایستگی تخصصی</a>
 <a href="stats.php">📊 آمار سامانه</a>
