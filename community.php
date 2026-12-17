@@ -1,5 +1,5 @@
 <?php
-// Safe deployment marker: Na Be Man branding update verified.
+// Safe deployment marker: community menu update.
 session_start();
 include __DIR__ . "/db.php";
 
@@ -105,7 +105,7 @@ if ($charter_lookup) {
 $central_community_id = 0;
 $central_lookup = $conn->prepare("SELECT id FROM communities WHERE name = ? ORDER BY id ASC LIMIT 1");
 if ($central_lookup) {
-    $central_name = 'دولت عشق';
+    $central_name = 'نه به من';
     $central_lookup->bind_param("s", $central_name);
     if ($central_lookup->execute()) {
         $central_row = $central_lookup->get_result()->fetch_assoc();
