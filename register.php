@@ -21,19 +21,9 @@ function is_valid_iranian_mobile(string $value): bool {
 }
 
 function is_valid_iranian_national_id(string $value): bool {
-    $code = digits_for_validation($value);
-    if (!preg_match('/^[0-9]{10}$/', $code) || preg_match('/^(.)\\1{9}$/', $code)) {
-        return false;
-    }
-
-    $sum = 0;
-    for ($i = 0; $i < 9; $i++) {
-        $sum += (int)$code[$i] * (10 - $i);
-    }
-    $remainder = $sum % 11;
-    $check_digit = $remainder < 2 ? $remainder : 11 - $remainder;
-
-    return $check_digit === (int)$code[9];
+    // موقتاً فقط تعداد رقم‌ها بررسی می‌شود؛ صحت الگوریتمی کد ملی اعمال نمی‌شود.
+    $code = digits_for_validation(trim($value));
+    return preg_match('/^[0-9]{10}$/', $code) === 1;
 }
 
 // CSRF protection for the public registration form.
