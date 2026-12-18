@@ -214,6 +214,11 @@ a {text-decoration:none;color:#2065d1;font-weight:bold;}
 .profile-quick-menu-items details.community-management[open]{background:#f7f9fc;padding:6px;border-radius:9px;}
 .profile-quick-menu-items details.community-management[open]>.box{max-width:100%;box-sizing:border-box;}
 
+.profile-communities-page .community-create-link{display:block;box-sizing:border-box;width:100%;margin:0 0 10px;padding:12px 14px;border-radius:8px;background:#2065d1;color:#fff;text-align:center;text-decoration:none;font-family:tahoma,sans-serif;font-size:15px;font-weight:bold;line-height:1.7;}
+.profile-communities-page .community-management{width:100%;margin:0 0 10px;padding:0;border:0;background:transparent;}
+.profile-communities-page .community-management>summary{display:block;box-sizing:border-box;width:100%;padding:12px 14px;border:0;border-radius:8px;background:#176b56;color:#fff;text-align:center;font-family:tahoma,sans-serif;font-size:15px;font-weight:bold;line-height:1.7;cursor:pointer;list-style:none;}
+.profile-communities-page .community-management>summary::-webkit-details-marker{display:none;}
+.profile-communities-page .community-management[open]{padding:6px;background:#f7f9fc;border-radius:9px;}
 /* دکمهٔ جوامع بیرون از منوی سه‌خط و در ابتدای محتوای پروفایل */
 .profile-communities-page{display:block;width:100%;margin:12px 0 16px;}
 .profile-communities-page>summary{min-height:48px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:12px 14px;font-size:15px;}
@@ -344,12 +349,12 @@ document.addEventListener("DOMContentLoaded", function() {
 <a href="knowledge_library.php">📚 کتابخانه دانش جمعی</a>
 <a href="expertise.php">🎓 شایستگی تخصصی</a>
 <a href="stats.php">📊 آمار سامانه</a>
-<a href="create_community_page.php">➕ ایجاد جامعه</a>
 <button type="button" class="edit" onclick="toggleEditForm()">✏️ تکمیل و ویرایش پروفایل</button>
 
 <details class="profile-communities-menu" id="profile-communities-menu">
 <summary>👥 جوامع</summary>
 <div class="profile-communities-menu-content">
+<a href="create_community_page.php" class="community-create-link">➕ ایجاد جامعه</a>
 <!-- رأی‌گیری عمومی دربارهٔ جایگاه جوامع -->
 <div class="box" id="community-parent-voting">
 <details>
@@ -795,10 +800,13 @@ document.addEventListener('DOMContentLoaded', function () {
         profileHeader.insertAdjacentElement('afterend', communitiesMenu);
     }
 
-    ['join-community'].forEach(function (id) {
-        const section = document.getElementById(id);
-        if (section) menu.appendChild(section);
-    });
+    const communitiesContent = communitiesMenu && communitiesMenu.querySelector('.profile-communities-menu-content');
+    const joinSection = document.getElementById('join-community');
+    if (communitiesContent && joinSection) {
+        const createLink = communitiesContent.querySelector('.community-create-link');
+        if (createLink) createLink.insertAdjacentElement('afterend', joinSection);
+        else communitiesContent.appendChild(joinSection);
+    }
 });
 </script>
 </body>
