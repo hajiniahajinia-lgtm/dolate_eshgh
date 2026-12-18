@@ -214,6 +214,12 @@ a {text-decoration:none;color:#2065d1;font-weight:bold;}
 .profile-quick-menu-items details.community-management[open]{background:#f7f9fc;padding:6px;border-radius:9px;}
 .profile-quick-menu-items details.community-management[open]>.box{max-width:100%;box-sizing:border-box;}
 
+/* دکمهٔ جوامع بیرون از منوی سه‌خط و در ابتدای محتوای پروفایل */
+.profile-communities-page{display:block;width:100%;margin:12px 0 16px;}
+.profile-communities-page>summary{min-height:48px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:12px 14px;font-size:15px;}
+.profile-communities-page .profile-communities-menu-content{padding-top:8px;}
+@media (max-width:600px){.profile-communities-page{margin:10px 0 14px;}.profile-communities-page>summary{min-height:48px;font-size:16px;}}
+
 /* --- آکاردئون جوامع --- */
 .accordion {cursor:pointer;padding:10px;border:1px solid #ccc;border-radius:6px;background:#f8f8f8;margin-bottom:6px;transition:background 0.3s;font-weight:bold;font-size:14px;}
 .accordion:hover {background:#e7e7e7;}
@@ -780,6 +786,15 @@ $is_child = !empty($nc['parent_community_id']);
 document.addEventListener('DOMContentLoaded', function () {
     const menu = document.querySelector('.profile-quick-menu-items');
     if (!menu) return;
+
+    // بخش جوامع از منوی سه‌خط جدا و در ابتدای محتوای پروفایل قرار می‌گیرد.
+    const communitiesMenu = document.getElementById('profile-communities-menu');
+    const profileHeader = document.querySelector('.profile-header');
+    if (communitiesMenu && profileHeader) {
+        communitiesMenu.classList.add('profile-communities-page');
+        profileHeader.insertAdjacentElement('afterend', communitiesMenu);
+    }
+
     ['join-community'].forEach(function (id) {
         const section = document.getElementById(id);
         if (section) menu.appendChild(section);
