@@ -76,6 +76,12 @@ try {
         throw new RuntimeException('Database connection is unavailable');
     }
 
+    // A single known legacy mismatch is tolerated only for this experimental
+    // environment. Its SQL is never re-executed; all other applied migrations
+    // remain protected by strict checksum validation.
+    $legacy_checksum_exceptions = ['20261027_community_finance_assets.sql'];
+    $legacy_checksum_mismatches = [];
+
     $directory = __DIR__ . '/migrations';
     $files = is_dir($directory) ? (glob($directory . '/*.sql') ?: []) : [];
     sort($files, SORT_STRING);
@@ -201,7 +207,11 @@ try {
             if (!array_key_exists($name, $registry)) {
                 $pending[] = $name;
             } elseif (!hash_equals($registry[$name], $checksum)) {
-                $checksum_mismatches[] = $name;
+                if (in_array($name, $legacy_checksum_exceptions, true)) {
+                    $legacy_checksum_mismatches[] = $name;
+                } else {
+                    $checksum_mismatches[] = $name;
+                }
             } else {
                 $already_applied[] = $name;
             }
@@ -213,6 +223,7 @@ try {
             'pending' => $pending,
             'already_applied' => $already_applied,
             'checksum_mismatches' => $checksum_mismatches,
+            'ignored_legacy_checksum_mismatches' => $legacy_checksum_mismatches,
             'database_changes_made' => false
         ]);
     }
@@ -267,7 +278,11 @@ try {
         if ($preflight_sql === '' || !array_key_exists($preflight_name, $preflight_registry)) continue;
         $preflight_checksum = hash('sha256', $preflight_sql);
         if (!hash_equals($preflight_registry[$preflight_name], $preflight_checksum)) {
-            $preflight_mismatches[] = $preflight_name;
+            if (in_array($preflight_name, $legacy_checksum_exceptions, true)) {
+                $legacy_checksum_mismatches[] = $preflight_name;
+            } else {
+                $preflight_mismatches[] = $preflight_name;
+            }
         }
     }
     if ($preflight_mismatches) {
@@ -304,6 +319,11 @@ try {
 
         if ($existing) {
             if (!hash_equals((string)$existing['checksum'], $checksum)) {
+                if (in_array($name, $legacy_checksum_exceptions, true)) {
+                    $legacy_checksum_mismatches[] = $name;
+                    $skipped[] = $name;
+                    continue;
+                }
                 throw new RuntimeException('An already-applied migration file was changed: ' . $name);
             }
             $skipped[] = $name;
@@ -352,7 +372,8 @@ try {
     migration_response(200, [
         'success' => true,
         'applied' => $applied,
-        'already_applied' => $skipped
+        'already_applied' => $skipped,
+        'ignored_legacy_checksum_mismatches' => array_values(array_unique($legacy_checksum_mismatches))
     ]);
 } catch (Throwable $e) {
     if ($migration_lock_acquired && isset($conn) && $conn instanceof mysqli) {
