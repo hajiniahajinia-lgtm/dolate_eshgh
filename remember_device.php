@@ -1,5 +1,6 @@
 <?php
 // Secure, revocable "remember this device" support for نه به من.
+// Account-switch release marker: deployed alongside login.php and switch_account.php.
 function remember_device_is_https(): bool {
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
         || (string)($_SERVER['SERVER_PORT'] ?? '') === '443';
