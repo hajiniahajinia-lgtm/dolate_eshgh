@@ -1,4 +1,20 @@
 <?php
+// Temporary profile diagnostics: write only to the host PHP error log; never expose details publicly.
+$profile_diagnostic_id = uniqid('profile-', true);
+error_log('[PROFILE_DIAG] start id=' . $profile_diagnostic_id);
+register_shutdown_function(function () use ($profile_diagnostic_id) {
+    $last_error = error_get_last();
+    $fatal_types = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR];
+    if ($last_error && in_array($last_error['type'], $fatal_types, true)) {
+        error_log('[PROFILE_DIAG] fatal id=' . $profile_diagnostic_id
+            . ' type=' . $last_error['type']
+            . ' message=' . $last_error['message']
+            . ' file=' . $last_error['file']
+            . ' line=' . $last_error['line']);
+    } else {
+        error_log('[PROFILE_DIAG] shutdown id=' . $profile_diagnostic_id . ' without fatal PHP error');
+    }
+});
 session_start();
 include "db.php";
 require_once __DIR__ . "/remember_device.php";
@@ -92,10 +108,26 @@ if ($user_has_created_at) {
     $user_fields .= ", created_at";
 }
 $ust = $conn->prepare("SELECT $user_fields FROM users WHERE id=?");
+if (!$ust) {
+    error_log('[PROFILE_DIAG] user query prepare failed id=' . $profile_diagnostic_id . ' error=' . $conn->error);
+    http_response_code(500);
+    exit('در بارگذاری اطلاعات پروفایل خطایی رخ داد. لطفاً بعداً دوباره تلاش کنید.');
+}
 $ust->bind_param("i", $user_id);
-$ust->execute();
+if (!$ust->execute()) {
+    error_log('[PROFILE_DIAG] user query execute failed id=' . $profile_diagnostic_id . ' error=' . $ust->error);
+    $ust->close();
+    http_response_code(500);
+    exit('در بارگذاری اطلاعات پروفایل خطایی رخ داد. لطفاً بعداً دوباره تلاش کنید.');
+}
 $user = $ust->get_result()->fetch_assoc();
 $ust->close();
+if (!$user) {
+    error_log('[PROFILE_DIAG] user row missing id=' . $profile_diagnostic_id . ' user_id=' . $user_id);
+    http_response_code(500);
+    exit('اطلاعات حساب کاربری پیدا نشد. لطفاً دوباره وارد شوید.');
+}
+error_log('[PROFILE_DIAG] user data loaded id=' . $profile_diagnostic_id);
 
 // تبدیل تاریخ میلادی به شمسی
 function profile_gregorian_to_jalali($gy, $gm, $gd) {
