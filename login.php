@@ -302,6 +302,9 @@ a:hover {
 <div class="container">
     <div class="bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ</div>
     <h2>ورود به سامانه</h2>
+    <p style="font-size:13px;line-height:1.9;color:#7a4b16;background:#fff8e6;border:1px solid #f0d58a;border-radius:8px;padding:10px;">
+        توجه امنیتی: ورود فقط با نام و شماره همراه انجام می‌شود؛ بنابراین هرکس هر دو مورد را بداند ممکن است به حساب وارد شود. از شماره‌ای استفاده کنید که در اختیار دیگران نیست.
+    </p>
 
     <?php if($message): ?>
         <div class="message"><?= htmlspecialchars($message) ?></div>
