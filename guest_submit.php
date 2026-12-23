@@ -30,7 +30,7 @@ $content = trim((string)($_POST['content'] ?? ''));
 if (!in_array($type, ['topic','idea'], true)) guest_submit_fail(400, 'نوع مشارکت معتبر نیست.');
 if ($name === '' || guest_submit_length($name) < 2 || guest_submit_length($name) > 100) guest_submit_fail(400, 'نام باید بین ۲ تا ۱۰۰ نویسه باشد.');
 if (!preg_match('/^\+?[0-9]{10,15}$/', $phone)) guest_submit_fail(400, 'شماره تلفن را با رقم‌های معتبر وارد کنید.');
-if ($content === '') guest_submit_fail(400, $type === 'topic' ? 'عنوان موضوع الزامی است.' : 'متن ایده الزامی است.');
+if ($type === 'idea' && $content === '') guest_submit_fail(400, 'متن ایده الزامی است.');
 $remote_ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
 if (filter_var($remote_ip, FILTER_VALIDATE_IP) === false) guest_submit_fail(400, 'امکان تشخیص اتصال شما وجود ندارد؛ دوباره تلاش کنید.');
 $ip_hash = hash('sha256', $remote_ip, true);
