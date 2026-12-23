@@ -1780,16 +1780,6 @@ if ($remaining_seconds < 0) $remaining_seconds = 0;
     <div class="topic-meta" style="font-size:13px;color:#333;margin-top:4px;">
         ⏱ ثبت شده در: <?= htmlspecialchars(community_format_jalali_datetime($t2['created_at']), ENT_QUOTES, 'UTF-8') ?>
     </div>
-    <?php
-      $guest_topic_author = $conn->prepare("SELECT author_name FROM guest_contributions WHERE topic_id=? AND contribution_type='topic' ORDER BY id ASC LIMIT 1");
-      if ($guest_topic_author) {
-          $guest_topic_author->bind_param("i", $tid);
-          $guest_topic_author->execute();
-          $guest_topic_author_row = $guest_topic_author->get_result()->fetch_assoc();
-          if ($guest_topic_author_row) echo '<div style="font-size:12px;color:#475467;margin-top:4px;">طرح‌کننده: ' . htmlspecialchars($guest_topic_author_row['author_name'], ENT_QUOTES, 'UTF-8') . ' (مشارکت مهمان)</div>';
-          $guest_topic_author->close();
-      }
-    ?>
     <div class="countdown" data-remaining="<?= $remaining_seconds ?>" style="font-size:13px;color:#555;margin-top:6px;">در حال محاسبه...</div>
     <div class="topic-summary" style="text-align:left;font-size:13px;">
       <div>✅ مجموع اولویت: <?= (int)$t2['total_priority'] ?></div>
@@ -1824,20 +1814,11 @@ if ($remaining_seconds < 0) $remaining_seconds = 0;
   </div>
   <div class="ideas-box">
     <?php
-    $guest_ideas = [];
-    $guest_ideas_q = $conn->prepare("SELECT id, content, author_name, created_at FROM guest_contributions WHERE topic_id=? AND contribution_type='idea' ORDER BY id ASC");
-    if ($guest_ideas_q) {
-        $guest_ideas_q->bind_param("i", $tid);
-        $guest_ideas_q->execute();
-        $guest_ideas_result = $guest_ideas_q->get_result();
-        while ($guest_idea_row = $guest_ideas_result->fetch_assoc()) $guest_ideas[] = $guest_idea_row;
-        $guest_ideas_q->close();
-    }
     $ideas_q2 = $conn->prepare("SELECT ideas.id, ideas.content, ideas.idea_rationality, ideas.idea_rationality_weighted, ideas.created_at, users.username, users.id AS uid FROM ideas JOIN users ON ideas.user_id = users.id WHERE topic_id=? ORDER BY ideas.idea_rationality_weighted DESC, ideas.idea_rationality DESC, ideas.id ASC");
     $ideas_q2->bind_param("i",$tid);
     $ideas_q2->execute();
     $ideas_res2 = $ideas_q2->get_result();
-    if($ideas_res2->num_rows == 0 && count($guest_ideas) === 0){
+    if($ideas_res2->num_rows == 0){
         echo "<p style='padding:6px;color:#777'>💡 هنوز ایده‌ای ثبت نشده است.</p>";
     }
     while($i=$ideas_res2->fetch_assoc()):
@@ -1979,13 +1960,6 @@ if ($remaining_seconds < 0) $remaining_seconds = 0;
         </div>
     </div>
     <?php endwhile; $ideas_q2->close(); ?>
-    <?php foreach ($guest_ideas as $guest_idea): ?>
-      <div class="idea" style="border:1px dashed #8aa7c4;background:#f8fbff;padding:10px;margin:8px 0;border-radius:8px;">
-        <div><strong>👤 <?= htmlspecialchars($guest_idea['author_name'], ENT_QUOTES, 'UTF-8') ?> (مشارکت مهمان)</strong></div>
-        <div class="idea-meta" style="font-size:12px;color:#555;margin:4px 0;">⏱ ثبت شده در: <?= htmlspecialchars(community_format_jalali_datetime($guest_idea['created_at']), ENT_QUOTES, 'UTF-8') ?></div>
-        <div><?= nl2br(htmlspecialchars($guest_idea['content'], ENT_QUOTES, 'UTF-8')) ?></div>
-      </div>
-    <?php endforeach; ?>
 
     <?php if(!$is_closed): ?>
     <div class="add-idea" style="margin-top:8px">
