@@ -4,6 +4,9 @@
 session_start();
 include "db.php";
 
+http_response_code(410);
+exit('ثبت‌نام عمومی در حال حاضر غیرفعال است. برای طرح موضوع یا ایده، از صفحهٔ جامعه‌ها استفاده کنید.');
+
  
 // Convert Persian and Arabic-Indic digits for validation only.
 // Submitted values remain unchanged to avoid altering existing login identifiers.
