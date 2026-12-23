@@ -228,8 +228,3 @@ if ($r) { $topics_count = (int)($r->fetch_assoc()['total'] ?? 0); }
     </div>
     </body>
     </html>
-
-    <?php
-    // پایان شاخه else و پایان کل فایل
-}
-?>
