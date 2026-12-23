@@ -1,12 +1,15 @@
 <?php
 // Secure, revocable "remember this device" support for نه به من.
-function remember_device_cookie_options(int $expires): array {
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+function remember_device_is_https(): bool {
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
         || (string)($_SERVER['SERVER_PORT'] ?? '') === '443';
+}
+
+function remember_device_cookie_options(int $expires): array {
     return [
         'expires' => $expires,
         'path' => '/',
-        'secure' => $https,
+        'secure' => true,
         'httponly' => true,
         'samesite' => 'Lax',
     ];
@@ -92,6 +95,11 @@ function remember_device_try_login(mysqli $conn): bool {
 }
 
 function remember_device_issue(mysqli $conn, int $user_id): bool {
+    // Persistent credentials must never be issued over an unencrypted connection.
+    if (!remember_device_is_https()) {
+        error_log('remember_device: refusing to issue a persistent token without HTTPS.');
+        return false;
+    }
     $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
     $token_hash = remember_device_token_hash($token);
     $stmt = $conn->prepare(
