@@ -1,38 +1,45 @@
 <?php
-// login.php
 session_start();
-include "db.php";
+require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/remember_device.php";
+
+// اگر کاربر قبلاً این دستگاه را به خاطر سپرده باشد، ورود امن با توکن چرخشی انجام می‌شود.
+if (empty($_SESSION['user_id'])) {
+    remember_device_try_login($conn);
+}
+if (!empty($_SESSION['user_id'])) {
+    header("Location: profile.php");
+    exit;
+}
 
 $message = '';
-
-// Create a per-session CSRF token for the login form.
 if (empty($_SESSION['login_csrf_token']) || !is_string($_SESSION['login_csrf_token'])) {
     $_SESSION['login_csrf_token'] = bin2hex(random_bytes(32));
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submitted_token = $_POST['csrf_token'] ?? '';
-
-    if (!is_string($submitted_token) ||
-        !hash_equals($_SESSION['login_csrf_token'], $submitted_token)) {
+    if (!is_string($submitted_token) || !hash_equals($_SESSION['login_csrf_token'], $submitted_token)) {
         http_response_code(400);
         $message = "درخواست معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.";
     } else {
+        $username_input = $_POST['username'] ?? '';
         $phone_input = $_POST['phone'] ?? '';
-        $national_id_input = $_POST['national_id'] ?? '';
-        $password = $_POST['password'] ?? '';
-
-        if (!is_string($phone_input) || !is_string($national_id_input) || !is_string($password)) {
+        if (!is_string($username_input) || !is_string($phone_input)) {
             http_response_code(400);
             $message = "اطلاعات ارسالی معتبر نیست.";
         } else {
-            $phone = trim($phone_input);
-            $national_id = trim($national_id_input);
+            $username = trim($username_input);
+            $phone = preg_replace('/[\s\-()]/u', '', strtr(trim($phone_input), [
+                '۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5',
+                '۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9',
+                '٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4',
+                '٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9'
+            ]));
 
-            if ($phone === '' || $national_id === '' || $password === '') {
-                $message = "لطفاً همه فیلدها را پر کنید.";
+            if ($username === '' || $phone === '') {
+                $message = "لطفاً نام و نام خانوادگی و شماره همراه را وارد کنید.";
             } else {
-                // Use REMOTE_ADDR only; client-supplied forwarding headers are not trusted.
                 $ip_binary = @inet_pton($_SERVER['REMOTE_ADDR'] ?? '');
                 $rate_limit_ready = false;
                 $login_blocked = false;
@@ -41,93 +48,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $rate_insert = $conn->prepare(
                         "INSERT IGNORE INTO login_rate_limits (ip_address, failed_attempts, window_started_at) VALUES (?, 0, NOW())"
                     );
-
                     if ($rate_insert) {
                         $rate_insert->bind_param("s", $ip_binary);
-                        try {
-                            $rate_limit_ready = $rate_insert->execute();
-                        } catch (Throwable $e) {
-                            error_log("login.php: rate-limit initialization failed: " . $e->getMessage());
-                        }
+                        try { $rate_limit_ready = $rate_insert->execute(); }
+                        catch (Throwable $e) { error_log("login.php: rate-limit initialization failed: " . $e->getMessage()); }
                         $rate_insert->close();
-                    } else {
-                        error_log("login.php: rate-limit table unavailable: " . $conn->error);
                     }
-
                     if ($rate_limit_ready) {
-                        $rate_check = $conn->prepare(
-                            "SELECT blocked_until FROM login_rate_limits WHERE ip_address = ? LIMIT 1"
-                        );
+                        $rate_check = $conn->prepare("SELECT blocked_until FROM login_rate_limits WHERE ip_address=? LIMIT 1");
                         if ($rate_check) {
                             $rate_check->bind_param("s", $ip_binary);
-                            try {
-                                if ($rate_check->execute()) {
-                                    $rate_result = $rate_check->get_result();
-                                    $rate_row = $rate_result ? $rate_result->fetch_assoc() : null;
-                                    $login_blocked = !empty($rate_row['blocked_until']) &&
-                                        strtotime($rate_row['blocked_until']) > time();
-                                } else {
-                                    error_log("login.php: rate-limit check failed: " . $rate_check->error);
-                                    $rate_limit_ready = false;
-                                }
-                            } catch (Throwable $e) {
-                                error_log("login.php: rate-limit check failed: " . $e->getMessage());
+                            if ($rate_check->execute()) {
+                                $rate_row = $rate_check->get_result()->fetch_assoc();
+                                $login_blocked = !empty($rate_row['blocked_until']) && strtotime($rate_row['blocked_until']) > time();
+                            } else {
                                 $rate_limit_ready = false;
+                                error_log("login.php: rate-limit check failed: " . $rate_check->error);
                             }
                             $rate_check->close();
                         } else {
-                            error_log("login.php: rate-limit check prepare failed: " . $conn->error);
                             $rate_limit_ready = false;
+                            error_log("login.php: rate-limit check prepare failed: " . $conn->error);
                         }
                     }
-                } else {
-                    error_log("login.php: could not parse client IP for rate limiting.");
                 }
 
                 if ($login_blocked) {
                     http_response_code(429);
                     $message = "تلاش‌های ناموفق زیاد بوده است. لطفاً ۱۵ دقیقه بعد دوباره تلاش کنید.";
                 } else {
-                    $stmt = $conn->prepare("SELECT * FROM users WHERE phone=? AND national_id=? LIMIT 1");
-
+                    $stmt = $conn->prepare("SELECT id, username FROM users WHERE username=? AND phone=? LIMIT 2");
+                    $user = null;
+                    $ambiguous = false;
                     if (!$stmt) {
                         error_log("login.php: user lookup prepare failed: " . $conn->error);
                         http_response_code(500);
                         $message = "در حال حاضر امکان ورود وجود ندارد. لطفاً بعداً تلاش کنید.";
                     } else {
-                        $stmt->bind_param("ss", $phone, $national_id);
-
+                        $stmt->bind_param("ss", $username, $phone);
                         try {
                             $query_ok = $stmt->execute();
                         } catch (Throwable $e) {
                             $query_ok = false;
                             error_log("login.php: user lookup failed: " . $e->getMessage());
                         }
-
-                        $result = $query_ok ? $stmt->get_result() : false;
-                        $user = $result ? $result->fetch_assoc() : null;
+                        if ($query_ok) {
+                            $result = $stmt->get_result();
+                            if ($result && $result->num_rows > 1) $ambiguous = true;
+                            elseif ($result) $user = $result->fetch_assoc();
+                        }
                         $stmt->close();
 
-                        if ($user && password_verify($password, $user['password'])) {
+                        if ($user && !$ambiguous) {
                             if ($rate_limit_ready && $ip_binary !== false) {
                                 $rate_reset = $conn->prepare(
-                                    "UPDATE login_rate_limits SET failed_attempts = 0, blocked_until = NULL, window_started_at = NOW() WHERE ip_address = ?"
+                                    "UPDATE login_rate_limits SET failed_attempts=0, blocked_until=NULL, window_started_at=NOW() WHERE ip_address=?"
                                 );
                                 if ($rate_reset) {
                                     $rate_reset->bind_param("s", $ip_binary);
-                                    try {
-                                        $rate_reset->execute();
-                                    } catch (Throwable $e) {
-                                        error_log("login.php: rate-limit reset failed: " . $e->getMessage());
-                                    }
+                                    $rate_reset->execute();
                                     $rate_reset->close();
                                 }
                             }
-
-                            // Prevent session fixation by issuing a new session ID after successful authentication.
                             session_regenerate_id(true);
-                            $_SESSION['user_id'] = $user['id'];
+                            $_SESSION['user_id'] = (int)$user['id'];
                             $_SESSION['username'] = $user['username'];
+                            if (($_POST['remember_device'] ?? '') === '1') {
+                                remember_device_revoke_current($conn);
+                                remember_device_issue($conn, (int)$user['id']);
+                            } else {
+                                remember_device_revoke_current($conn);
+                            }
                             header("Location: profile.php");
                             exit;
                         }
@@ -135,47 +126,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if ($rate_limit_ready && $ip_binary !== false) {
                             $rate_failure = $conn->prepare(
                                 "UPDATE login_rate_limits
-                                 SET failed_attempts = IF(window_started_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE), 1, LEAST(failed_attempts + 1, 255)),
-                                     blocked_until = IF(
-                                         IF(window_started_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE), 1, failed_attempts) >= 5,
-                                         DATE_ADD(NOW(), INTERVAL 15 MINUTE),
-                                         blocked_until
+                                 SET failed_attempts=IF(window_started_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE),1,LEAST(failed_attempts+1,255)),
+                                     blocked_until=IF(
+                                         IF(window_started_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE),1,failed_attempts)>=5,
+                                         DATE_ADD(NOW(), INTERVAL 15 MINUTE),blocked_until
                                      ),
-                                     window_started_at = IF(window_started_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE), NOW(), window_started_at)
-                                 WHERE ip_address = ?"
+                                     window_started_at=IF(window_started_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE),NOW(),window_started_at)
+                                 WHERE ip_address=?"
                             );
                             if ($rate_failure) {
                                 $rate_failure->bind_param("s", $ip_binary);
-                                try {
-                                    $rate_failure->execute();
-                                    $attempts_check = $conn->prepare(
-                                        "SELECT blocked_until FROM login_rate_limits WHERE ip_address = ? LIMIT 1"
-                                    );
-                                    $attempts_row = null;
-                                    if ($attempts_check) {
-                                        $attempts_check->bind_param("s", $ip_binary);
-                                        if ($attempts_check->execute()) {
-                                            $attempts_result = $attempts_check->get_result();
-                                            $attempts_row = $attempts_result ? $attempts_result->fetch_assoc() : null;
-                                        }
-                                        $attempts_check->close();
-                                    }
-                                    if (!empty($attempts_row['blocked_until']) &&
-                                        strtotime($attempts_row['blocked_until']) > time()) {
-                                        http_response_code(429);
-                                        $message = "تلاش‌های ناموفق زیاد بوده است. لطفاً ۱۵ دقیقه بعد دوباره تلاش کنید.";
-                                    }
-                                } catch (Throwable $e) {
-                                    error_log("login.php: failed-attempt recording failed: " . $e->getMessage());
-                                }
+                                $rate_failure->execute();
                                 $rate_failure->close();
-                            } else {
-                                error_log("login.php: failed-attempt prepare failed: " . $conn->error);
                             }
                         }
-
                         if ($message === '') {
-                            $message = "شماره همراه، شماره ملی یا رمز عبور اشتباه است.";
+                            $message = $ambiguous
+                                ? "برای این مشخصات بیش از یک حساب پیدا شد؛ لطفاً با پشتیبانی تماس بگیرید."
+                                : "نام و نام خانوادگی یا شماره همراه درست نیست.";
                         }
                     }
                 }
@@ -184,7 +152,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -335,6 +302,9 @@ a:hover {
 <div class="container">
     <div class="bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ</div>
     <h2>ورود به سامانه</h2>
+    <p style="font-size:13px;line-height:1.9;color:#7a4b16;background:#fff8e6;border:1px solid #f0d58a;border-radius:8px;padding:10px;">
+        توجه امنیتی: ورود فقط با نام و شماره همراه انجام می‌شود؛ بنابراین هرکس هر دو مورد را بداند ممکن است به حساب وارد شود. از شماره‌ای استفاده کنید که در اختیار دیگران نیست.
+    </p>
 
     <?php if($message): ?>
         <div class="message"><?= htmlspecialchars($message) ?></div>
@@ -342,14 +312,16 @@ a:hover {
 
     <form method="post" action="">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['login_csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+        <label>نام و نام خانوادگی:</label>
+        <input type="text" name="username" maxlength="100" autocomplete="name" placeholder="نام و نام خانوادگی" required>
+
         <label>شماره همراه:</label>
-        <input type="text" name="phone" placeholder="0912xxxxxxx" required>
+        <input type="text" name="phone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="0912xxxxxxx" required>
 
-        <label>شماره ملی:</label>
-        <input type="text" name="national_id" placeholder="کد ملی" required>
-
-        <label>رمز عبور:</label>
-        <input type="password" name="password" placeholder="رمز عبور" required>
+        <label style="display:flex;align-items:center;gap:8px;margin:14px 0;">
+            <input type="checkbox" name="remember_device" value="1" style="width:auto;">
+            مرا در این دستگاه به خاطر بسپار (تا ۳۰ روز)
+        </label>
 
         <button type="submit">ورود</button>
     </form>

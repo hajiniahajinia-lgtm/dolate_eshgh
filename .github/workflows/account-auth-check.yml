@@ -1,0 +1,38 @@
+name: Account authentication PHP checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'login.php'
+      - 'register.php'
+      - 'profile.php'
+      - 'logout.php'
+      - 'remember_device.php'
+      - 'manage_remembered_devices.php'
+      - 'guest_community.php'
+      - 'guest_communities.php'
+      - 'migrations/20261223_account_login_remembered_devices.sql'
+      - 'migration_runner.php'
+      - '.github/workflows/account-auth-check.yml'
+
+jobs:
+  php-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Check PHP syntax
+        run: |
+          php -l login.php
+          php -l register.php
+          php -l profile.php
+          php -l logout.php
+          php -l remember_device.php
+          php -l manage_remembered_devices.php
+          php -l guest_community.php
+          php -l guest_communities.php
+          php -l migration_runner.php

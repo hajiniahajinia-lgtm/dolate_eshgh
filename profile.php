@@ -1,13 +1,22 @@
 <?php
 session_start();
 include "db.php";
+require_once __DIR__ . "/remember_device.php";
 
-if (!isset($_SESSION['user_id'])) {
+if (empty($_SESSION['user_id'])) {
+    remember_device_try_login($conn);
+}
+if (empty($_SESSION['user_id'])) {
     header("Location: login.php");
     exit;
 }
 
 $user_id = (int)$_SESSION['user_id'];
+
+if (empty($_SESSION['remember_devices_csrf'])) {
+    $_SESSION['remember_devices_csrf'] = bin2hex(random_bytes(32));
+}
+$remember_devices_csrf = $_SESSION['remember_devices_csrf'];
 
 // جامعهٔ ویژهٔ منشور بنیادین؛ مقصد دکمهٔ پروفایل بر اساس نام دقیق جامعه پیدا می‌شود.
 $charter_community_id = 0;
@@ -78,7 +87,7 @@ if ($created_at_check) {
     $user_has_created_at = ($created_at_check->num_rows > 0);
     $created_at_check->close();
 }
-$user_fields = "username, phone, national_id, gender, education, job, age, city, resume";
+$user_fields = "username, phone, gender, education, job, age, city, resume";
 if ($user_has_created_at) {
     $user_fields .= ", created_at";
 }
@@ -725,7 +734,6 @@ if($user_comms->num_rows>0):
 <?php endif; ?>
 <p><strong>نام کاربری:</strong> <?= htmlspecialchars($user['username']) ?></p>
 <p><strong>شماره همراه:</strong> <?= htmlspecialchars($user['phone']) ?></p>
-<p><strong>شماره ملی:</strong> <?= htmlspecialchars($user['national_id']) ?></p>
 <?php if($user['gender']): ?><p><strong>جنسیت:</strong> <?= htmlspecialchars($user['gender']) ?></p><?php endif; ?>
 <?php if($user['education']): ?><p><strong>تحصیلات:</strong> <?= htmlspecialchars($user['education']) ?></p><?php endif; ?>
 <?php if($user['job']): ?><p><strong>شغل:</strong> <?= htmlspecialchars($user['job']) ?></p><?php endif; ?>
@@ -783,6 +791,14 @@ $is_child = !empty($nc['parent_community_id']);
 </details>
 
 <div style="text-align:center;margin-top:20px;">
+<?php if (isset($_GET['devices_revoked'])): ?>
+<p style="color:#176b3a;">دسترسی دستگاه‌های به‌خاطرسپرده‌شده لغو شد.</p>
+<?php endif; ?>
+<form method="post" action="manage_remembered_devices.php" style="margin:12px auto;max-width:420px;" onsubmit="return confirm('ورود خودکار در همه دستگاه‌های به‌خاطرسپرده‌شده لغو شود؟');">
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($remember_devices_csrf, ENT_QUOTES, 'UTF-8') ?>">
+<button type="submit" style="background:#8a3d3d;color:#fff;padding:9px 14px;border:0;border-radius:7px;">لغو به‌خاطرسپاری همه دستگاه‌ها</button>
+</form>
+<p style="font-size:12px;color:#667085;">این گزینه ورود خودکار دستگاه‌ها را لغو می‌کند؛ نشست‌هایی که هم‌اکنون باز هستند تا زمان خروج یا پایان نشست فعال می‌مانند.</p>
 <a href="logout.php">🚪 خروج از حساب</a>
 </div>
 
