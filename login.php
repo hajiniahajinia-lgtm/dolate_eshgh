@@ -1,4 +1,5 @@
 <?php
+// Account-switch deployment marker: keep this endpoint included in upload-only releases.
 session_start();
 require_once __DIR__ . "/db.php";
 require_once __DIR__ . "/remember_device.php";
