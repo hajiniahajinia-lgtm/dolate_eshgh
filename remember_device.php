@@ -36,8 +36,14 @@ function remember_device_try_login(mysqli $conn): bool {
     }
 
     $old_hash = remember_device_token_hash($token);
+    // Join users before rotating the token: deleted/orphaned accounts must never
+    // receive a session, and username is obtained from the same validated lookup.
     $lookup = $conn->prepare(
-        "SELECT id, user_id FROM remembered_devices WHERE token_hash=? AND expires_at>NOW() LIMIT 1"
+        "SELECT rd.id, rd.user_id, u.username
+         FROM remembered_devices AS rd
+         INNER JOIN users AS u ON u.id = rd.user_id
+         WHERE rd.token_hash=? AND rd.expires_at>NOW()
+         LIMIT 1"
     );
     if (!$lookup) {
         error_log('remember_device: token lookup prepare failed: ' . $conn->error);
@@ -79,16 +85,7 @@ function remember_device_try_login(mysqli $conn): bool {
 
     session_regenerate_id(true);
     $_SESSION['user_id'] = (int)$row['user_id'];
-    $user_stmt = $conn->prepare("SELECT username FROM users WHERE id=? LIMIT 1");
-    if ($user_stmt) {
-        $user_id = (int)$row['user_id'];
-        $user_stmt->bind_param('i', $user_id);
-        if ($user_stmt->execute()) {
-            $user = $user_stmt->get_result()->fetch_assoc();
-            if ($user) $_SESSION['username'] = $user['username'];
-        }
-        $user_stmt->close();
-    }
+    $_SESSION['username'] = (string)$row['username'];
     setcookie('nabeman_remember', $new_token, remember_device_cookie_options(time() + 30 * 86400));
     $_COOKIE['nabeman_remember'] = $new_token;
     return true;
