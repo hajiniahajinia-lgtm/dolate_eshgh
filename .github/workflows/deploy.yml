@@ -16,6 +16,7 @@ on:
       - governance.html
       - profile.php
       - login.php
+      - remember_device.php
       - switch_account.php
       - create_community_page.php
       - guest_communities.php
