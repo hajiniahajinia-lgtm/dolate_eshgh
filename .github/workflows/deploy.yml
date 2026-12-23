@@ -26,6 +26,7 @@ on:
       - search.php
       - votes.php
       - migration_apply.html
+      - .github/workflows/deploy.yml
   workflow_dispatch:
     inputs:
       deploy_all:
