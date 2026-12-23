@@ -1,0 +1,50 @@
+name: Deploy recovery guard only
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-recovery-guard:
+    name: Upload only migrations/recovery_guard.php
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Upload the single approved file via FTP
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          file="migrations/recovery_guard.php"
+
+          for name in FTP_SERVER FTP_USERNAME FTP_PASSWORD FTP_SERVER_DIR; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "Required FTP secret is missing: $name" >&2
+              exit 1
+            fi
+          done
+
+          if [[ ! -f "$file" ]]; then
+            echo "Required repository file is missing: $file" >&2
+            exit 1
+          fi
+
+          encoded_path="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe="/"))' "$file")"
+          remote_url="ftp://${FTP_SERVER}${FTP_SERVER_DIR%/}/${encoded_path}"
+
+          echo "Uploading exactly one file: $file"
+          curl --fail --show-error --silent --ftp-create-dirs \
+            --connect-timeout 20 --max-time 120 \
+            --retry 2 --retry-delay 3 --retry-all-errors \
+            --user "$FTP_USERNAME:$FTP_PASSWORD" \
+            --upload-file "$file" \
+            "$remote_url"
+
+          echo "Upload completed successfully for $file."
+          echo "No other file was selected; no FTP delete or mirror operation was used."
