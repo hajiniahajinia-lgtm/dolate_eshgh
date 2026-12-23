@@ -799,6 +799,10 @@ $is_child = !empty($nc['parent_community_id']);
 <button type="submit" style="background:#8a3d3d;color:#fff;padding:9px 14px;border:0;border-radius:7px;">لغو به‌خاطرسپاری همه دستگاه‌ها</button>
 </form>
 <p style="font-size:12px;color:#667085;">این گزینه ورود خودکار دستگاه‌ها را لغو می‌کند؛ نشست‌هایی که هم‌اکنون باز هستند تا زمان خروج یا پایان نشست فعال می‌مانند.</p>
+<form method="post" action="switch_account.php" style="margin:12px auto;max-width:420px;" onsubmit="return confirm('از حساب فعلی خارج شوید و با حساب دیگری وارد شوید؟');">
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($remember_devices_csrf, ENT_QUOTES, 'UTF-8') ?>">
+<button type="submit" style="background:#1769aa;color:#fff;padding:10px 14px;border:0;border-radius:7px;width:100%;">ورود با حساب دیگر</button>
+</form>
 <a href="logout.php">🚪 خروج از حساب</a>
 </div>
 
