@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'login.php'
+      - 'switch_account.php'
       - 'register.php'
       - 'profile.php'
       - 'logout.php'
@@ -28,6 +29,7 @@ jobs:
       - name: Check PHP syntax
         run: |
           php -l login.php
+          php -l switch_account.php
           php -l register.php
           php -l profile.php
           php -l logout.php
