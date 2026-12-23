@@ -15,6 +15,7 @@ on:
       - about_questions_api.php
       - governance.html
       - profile.php
+      - login.php
       - switch_account.php
       - create_community_page.php
       - guest_communities.php
