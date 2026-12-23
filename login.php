@@ -13,6 +13,9 @@ if (!empty($_SESSION['user_id'])) {
 }
 
 $message = '';
+if (isset($_GET['account_switch']) && $_GET['account_switch'] === '1') {
+    $message = "از حساب قبلی خارج شدید. اکنون می‌توانید با حساب دیگری وارد شوید.";
+}
 if (empty($_SESSION['login_csrf_token']) || !is_string($_SESSION['login_csrf_token'])) {
     $_SESSION['login_csrf_token'] = bin2hex(random_bytes(32));
 }
