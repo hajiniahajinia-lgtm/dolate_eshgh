@@ -355,8 +355,8 @@ a:hover {
     </form>
 
     <p style="text-align:center;margin-top:15px;">
-        حساب ندارید؟
-        <a href="register.php">ثبت‌نام</a>
+        برای مشاهدهٔ جامعه‌ها و مشارکت بدون ساخت حساب،
+        <a href="guest_communities.php">اینجا را انتخاب کنید</a>.
     </p>
 </div>
 
