@@ -13,6 +13,7 @@ on:
       - 'guest_community.php'
       - 'guest_communities.php'
       - 'migrations/20261223_account_login_remembered_devices.sql'
+      - 'migration_runner.php'
       - '.github/workflows/account-auth-check.yml'
 
 jobs:
@@ -34,3 +35,4 @@ jobs:
           php -l manage_remembered_devices.php
           php -l guest_community.php
           php -l guest_communities.php
+          php -l migration_runner.php
