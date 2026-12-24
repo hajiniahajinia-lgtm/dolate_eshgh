@@ -1,0 +1,29 @@
+name: Independent site explorer checks
+
+on:
+  pull_request:
+    paths:
+      - "tools/ai-bridge/**"
+      - ".github/workflows/site-explorer-check.yml"
+  push:
+    branches:
+      - "review/pr32-independent-site-explorer"
+    paths:
+      - "tools/ai-bridge/**"
+      - ".github/workflows/site-explorer-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile tools
+        run: python -m py_compile tools/ai-bridge/site_smoke_test.py tools/ai-bridge/site_explorer.py tools/ai-bridge/test_site_smoke_test.py
+      - name: Run offline tests
+        run: python -m unittest discover -s tools/ai-bridge -p "test_*.py" -v
