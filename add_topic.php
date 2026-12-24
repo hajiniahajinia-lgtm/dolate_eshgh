@@ -78,51 +78,26 @@ if ($expertise_domain_id > 0) {
     }
 }
 
-// مقدار اولیهٔ فوریت: یک ساعت.
-$urgency_minutes = 60;
+// مقدار فوریت اصلی (دقیقه)
+$urgency_minutes = 10;
 
-// مقدار فوریت اصلی بر حسب ساعت.
-$urgency = 1;
+// فوریت قدیمی برای سازگاری
+$urgency = $urgency_minutes;
 
+$deadline = date("Y-m-d H:i:s", time() + ($urgency_minutes * 60));
 $created_at = date("Y-m-d H:i:s");
-$deadline = date("Y-m-d H:i:s", time() + 3600);
 $priority = 0;
-$urgency_default_minutes = 60;
+$urgency_default_minutes = 3;
 $urgency_updated_at = date("Y-m-d H:i:s");
 
-// دسته‌بندی موضوع؛ دستهٔ نامعتبر پذیرفته نمی‌شود.
-$topic_category_id = (int)($_POST['topic_category_id'] ?? 0);
-$category_check = $conn->prepare("SELECT id FROM topic_categories WHERE id=? AND is_active=1 AND (community_id IS NULL OR community_id=?) LIMIT 1");
-if (!$category_check) {
-    http_response_code(500);
-    exit("امکان بررسی دسته‌بندی موضوع وجود ندارد.");
-}
-$category_check->bind_param("ii", $topic_category_id, $community_id);
-$category_check->execute();
-$valid_category = $category_check->get_result()->fetch_assoc();
-$category_check->close();
-if (!$valid_category) {
-    http_response_code(400);
-    exit("لطفاً یک دسته‌بندی معتبر برای موضوع انتخاب کنید.");
-}
-
-// مسیر اصلی موضوع از ابتدا مشخص می‌شود؛ این انتخاب نتیجهٔ رأی را به قانون تبدیل نمی‌کند.
-$topic_intent = (string)($_POST['topic_intent'] ?? 'decision');
-if (!in_array($topic_intent, ['knowledge', 'decision', 'law'], true)) {
-    http_response_code(400);
-    exit("نوع موضوع معتبر نیست.");
-}
-// سازگاری با منطق قدیمیِ تولید پروندهٔ دانش حفظ می‌شود.
-$topic_purpose = $topic_intent === 'knowledge' ? 'knowledge' : 'execution';
-
 $stmt = $conn->prepare("
-    INSERT INTO topics
-    (community_id, title, description, user_id, priority, urgency, urgency_minutes, urgency_default_minutes, deadline, created_at, urgency_updated_at, category_id, topic_purpose, topic_intent)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO topics 
+    (community_id, title, description, user_id, priority, urgency, urgency_minutes, urgency_default_minutes, deadline, created_at, urgency_updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ");
 
 $stmt->bind_param(
-    "issiiiiisssiss",
+    "issiiiiisss",
     $community_id,
     $title,
     $description,
@@ -133,44 +108,63 @@ $stmt->bind_param(
     $urgency_default_minutes,
     $deadline,
     $created_at,
-    $urgency_updated_at,
-    $topic_category_id,
-    $topic_purpose,
-    $topic_intent
+    $urgency_updated_at
 );
 
+$conn->begin_transaction();
 if ($stmt->execute()) {
     $new_topic_id = (int)$conn->insert_id;
     if ($expertise_domain_id > 0) {
         $proposal_stmt = $conn->prepare("INSERT INTO topic_expertise_proposals (topic_id, community_id, domain_id, proposed_by, status, expires_at) VALUES (?, ?, ?, ?, 'pending', DATE_ADD(NOW(), INTERVAL 7 DAY))");
-        if ($proposal_stmt) {
-            $proposal_stmt->bind_param("iiii", $new_topic_id, $community_id, $expertise_domain_id, $user_id);
-            if (!$proposal_stmt->execute()) {
-                error_log("Topic expertise proposal insert failed: " . $proposal_stmt->error);
-            }
-            $proposal_stmt->close();
-        } else {
+        if (!$proposal_stmt) {
             error_log("Topic expertise proposal prepare failed: " . $conn->error);
+            $conn->rollback();
+            $stmt->close();
+            http_response_code(500);
+            exit("ثبت پیشنهاد حوزهٔ تخصصی انجام نشد؛ موضوع نیز ذخیره نشد.");
         }
+        $proposal_stmt->bind_param("iiii", $new_topic_id, $community_id, $expertise_domain_id, $user_id);
+        if (!$proposal_stmt->execute()) {
+            error_log("Topic expertise proposal insert failed: " . $proposal_stmt->error);
+            $proposal_stmt->close();
+            $conn->rollback();
+            $stmt->close();
+            http_response_code(500);
+            exit("ثبت پیشنهاد حوزهٔ تخصصی انجام نشد؛ موضوع نیز ذخیره نشد.");
+        }
+        $proposal_stmt->close();
     }
     if ($initial_idea !== '') {
         $idea_stmt = $conn->prepare("INSERT INTO ideas (topic_id, user_id, content) VALUES (?, ?, ?)");
+        if (!$idea_stmt) {
+            error_log("Initial idea prepare failed: " . $conn->error);
+            $conn->rollback();
+            $stmt->close();
+            http_response_code(500);
+            exit("ذخیره ایده اولیه ممکن نشد؛ موضوع نیز ذخیره نشد.");
+        }
         $idea_stmt->bind_param("iis", $new_topic_id, $user_id, $initial_idea);
         if (!$idea_stmt->execute()) {
-            echo "⚠️ موضوع ثبت شد، اما ذخیره طرح ایده ناموفق بود: " . htmlspecialchars($idea_stmt->error, ENT_QUOTES, 'UTF-8');
+            error_log("Initial idea insert failed: " . $idea_stmt->error);
             $idea_stmt->close();
+            $conn->rollback();
             $stmt->close();
-            $conn->close();
-            exit();
+            http_response_code(500);
+            exit("ثبت موضوع و ایده کامل نشد؛ هیچ‌کدام ذخیره نشدند. لطفاً دوباره تلاش کنید.");
         }
         $idea_stmt->close();
+        $conn->commit();
         header("Location: community.php?id=" . $community_id . "&success_topic=1&success_idea=1");
     } else {
+        $conn->commit();
         header("Location: community.php?id=" . $community_id . "&success_topic=1");
     }
     exit();
 } else {
-    echo "❌ خطا در ذخیره موضوع: " . htmlspecialchars($stmt->error, ENT_QUOTES, 'UTF-8');
+    error_log("Topic insert failed: " . $stmt->error);
+    $conn->rollback();
+    http_response_code(500);
+    echo "ثبت موضوع انجام نشد. لطفاً دوباره تلاش کنید.";
 }
 
 $stmt->close();
