@@ -2,6 +2,12 @@ name: Publish visual participation map to InfinityFree
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - participation-map.html
+      - .github/workflows/deploy-participation-map-infinityfree.yml
 
 permissions:
   contents: read
@@ -14,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Validate the local map
         run: |
@@ -22,6 +28,8 @@ jobs:
           test -s participation-map.html
           grep -q 'نقشه مفهومی مشارکت در' participation-map.html
           grep -q 'وزن تخصصی رأی' participation-map.html
+          grep -q 'انتخاب دستهٔ موضوع' participation-map.html
+          grep -q 'حوزهٔ تخصصی' participation-map.html
 
       - name: Verify FTP access and remote file state
         id: preflight
@@ -56,8 +64,12 @@ jobs:
             if cmp -s participation-map.html /tmp/live-map.html; then
               echo "map_state=identical" >> "$GITHUB_OUTPUT"
               echo "Remote map already matches; no upload is needed."
+            elif git show be2a4c0eb3292cdd8946b72b32a97da13093a9fe:participation-map.html > /tmp/previous-map.html \
+              && cmp -s /tmp/previous-map.html /tmp/live-map.html; then
+              echo "map_state=previous" >> "$GITHUB_OUTPUT"
+              echo "Remote map matches the exact previously deployed version; updating this one file is safe."
             else
-              echo "::error::A different participation-map.html already exists. No overwrite performed."
+              echo "::error::Remote participation-map.html differs from both the current and the previously deployed version. No overwrite performed."
               exit 1
             fi
           elif [ "$ftp_code" = "550" ]; then
@@ -69,7 +81,7 @@ jobs:
           fi
 
       - name: Upload only participation-map.html
-        if: steps.preflight.outputs.map_state == 'missing'
+        if: steps.preflight.outputs.map_state == 'missing' || steps.preflight.outputs.map_state == 'previous'
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
