@@ -120,8 +120,8 @@ jobs:
           s = p.read_text(encoding="utf-8")
           css = 'footer{text-align:center;color:var(--muted);padding:0 12px 28px;font-size:.9rem}a{color:inherit}'
           css_with_button = css + '.home-button-wrap{text-align:center;margin:16px 0}.home-button{display:inline-block;padding:10px 22px;border-radius:9px;background:#176b63;color:#fff;text-decoration:none;font-weight:bold;border:1px solid #176b63}.home-button:focus{outline:3px solid #d6a94b;outline-offset:3px}'
-          insertion = '<main>\n<section class="intro">'
-          insertion_with_button = '<main>\n<div class="home-button-wrap"><a class="home-button" href="index.html">بازگشت به صفحهٔ اصلی</a></div>\n<section class="intro">'
+          insertion = '<main>' + chr(10) + '<section class="intro">'
+          insertion_with_button = '<main>' + chr(10) + '<div class="home-button-wrap"><a class="home-button" href="index.html">بازگشت به صفحهٔ اصلی</a></div>' + chr(10) + '<section class="intro">'
           if 'بازگشت به صفحهٔ اصلی' not in s:
               if css not in s or insertion not in s:
                   raise SystemExit("Could not safely locate map insertion points; no upload performed.")
