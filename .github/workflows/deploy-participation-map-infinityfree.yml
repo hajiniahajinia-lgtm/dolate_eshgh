@@ -67,7 +67,7 @@ jobs:
               echo "Remote map already matches; no upload is needed."
             else
               remote_sha256=$(sha256sum /tmp/live-map.html | cut -d ' ' -f 1)
-              known_previous_sha256="dffb8f0d1ed3037dd4c1bbe18b2688849737c35a891cbb6a6e61debd0e61f6ef"
+              known_previous_sha256="6cb041982096ef6d84f8d0f436452b799ecb1f0f00318714216236abd3e12d09"
               if [ "$remote_sha256" = "$known_previous_sha256" ]; then
                 echo "map_state=previous" >> "$GITHUB_OUTPUT"
                 echo "Remote file exactly matches the previously inspected host copy; updating only this map file is safe."
