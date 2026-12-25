@@ -65,14 +65,24 @@ jobs:
             if cmp -s participation-map.html /tmp/live-map.html; then
               echo "map_state=identical" >> "$GITHUB_OUTPUT"
               echo "Remote map already matches; no upload is needed."
-            elif git show be2a4c0eb3292cdd8946b72b32a97da13093a9fe:participation-map.html > /tmp/previous-map.html \
-              && cmp -s /tmp/previous-map.html /tmp/live-map.html; then
-              echo "map_state=previous" >> "$GITHUB_OUTPUT"
-              echo "Remote map matches the exact previously deployed version; updating this one file is safe."
             else
-              cp /tmp/live-map.html remote-participation-map.html
-              echo "map_state=review" >> "$GITHUB_OUTPUT"
-              echo "Remote map differs from known repository versions. Saved an inspection copy; no overwrite performed."
+              python3 - <<'PY'
+          from pathlib import Path
+          remote = Path("/tmp/live-map.html").read_text(encoding="utf-8")
+          old = "<p><strong>هم‌زمان با ثبت موضوع:</strong> انتخاب دستهٔ موضوع و تعیین یک یا چند حوزهٔ تخصصی مرتبط با آن؛ این اطلاعات مبنای ارجاع موضوع به افراد و گروه‌های دارای تخصص مرتبط خواهد بود.</p>"
+          new = "<p><strong>هم‌زمان با ثبت موضوع:</strong> انتخاب دستهٔ موضوع (برای نمونه اجتماعی، اقتصادی، سیاسی، فرهنگی، علمی یا زیست‌محیطی) و تعیین یک یا چند حوزهٔ تخصصی مرتبط با آن (برای نمونه حقوق، اقتصاد، جامعه‌شناسی، پزشکی یا محیط‌زیست). دسته، جایگاه کلی موضوع را نشان می‌دهد؛ حوزهٔ تخصصی، دانش لازم برای بررسی آن را مشخص می‌کند. این اطلاعات مبنای ارجاع موضوع به افراد و گروه‌های دارای تخصص مرتبط خواهد بود.</p>"
+          if remote.count(old) != 1:
+              raise SystemExit("Expected original topic-registration paragraph exactly once; refusing deployment.")
+          Path("/tmp/normalized-map.html").write_text(remote.replace(old, new), encoding="utf-8")
+          PY
+              if cmp -s participation-map.html /tmp/normalized-map.html; then
+                echo "map_state=previous" >> "$GITHUB_OUTPUT"
+                echo "Only the known topic-registration paragraph differs; updating this one file is safe."
+              else
+                cp /tmp/live-map.html remote-participation-map.html
+                echo "map_state=review" >> "$GITHUB_OUTPUT"
+                echo "Other differences remain. Saved an inspection copy; no overwrite performed."
+              fi
             fi
           elif [ "$ftp_code" = "550" ]; then
             echo "map_state=missing" >> "$GITHUB_OUTPUT"
