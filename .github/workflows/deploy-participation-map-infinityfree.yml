@@ -67,7 +67,7 @@ jobs:
               echo "Remote map already matches; no upload is needed."
             else
               remote_sha256=$(sha256sum /tmp/live-map.html | cut -d ' ' -f 1)
-              known_previous_sha256="6cb041982096ef6d84f8d0f436452b799ecb1f1f00318714216236abd3e12d09"
+              known_previous_sha256="6cb041982096ef6d84f8d0f436452b799ecb1f0f00318714216236abd3e12d09"
               inspected_live_sha256="a1574cf5c477a91ed4f136ac6d890393be12035f0a324fdccf82aa7f0aa2f4d7"
               deployed_with_button_sha256="05dac5adf7b563c8cb026f0eacd971c14c98d17efff2b526be1eb75aa5edcb83"
               if [ "$remote_sha256" = "$known_previous_sha256" ] || [ "$remote_sha256" = "$inspected_live_sha256" ] || [ "$remote_sha256" = "$deployed_with_button_sha256" ]; then
@@ -120,8 +120,8 @@ jobs:
           s = p.read_text(encoding="utf-8")
           css = 'footer{text-align:center;color:var(--muted);padding:0 12px 28px;font-size:.9rem}a{color:inherit}'
           css_with_button = css + '.home-button-wrap{text-align:center;margin:16px 0}.home-button{display:inline-block;padding:10px 22px;border-radius:9px;background:#176b63;color:#fff;text-decoration:none;font-weight:bold;border:1px solid #176b63}.home-button:focus{outline:3px solid #d6a94b;outline-offset:3px}'
-          insertion = '<main>\\n<section class="intro">'
-          insertion_with_button = '<main>\\n<div class="home-button-wrap"><a class="home-button" href="index.html">بازگشت به صفحهٔ اصلی</a></div>\\n<section class="intro">'
+          insertion = '<main>\n<section class="intro">'
+          insertion_with_button = '<main>\n<div class="home-button-wrap"><a class="home-button" href="index.html">بازگشت به صفحهٔ اصلی</a></div>\n<section class="intro">'
           if 'بازگشت به صفحهٔ اصلی' not in s:
               if css not in s or insertion not in s:
                   raise SystemExit("Could not safely locate map insertion points; no upload performed.")
