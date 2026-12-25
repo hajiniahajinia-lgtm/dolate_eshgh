@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   deploy-map:
@@ -69,8 +70,9 @@ jobs:
               echo "map_state=previous" >> "$GITHUB_OUTPUT"
               echo "Remote map matches the exact previously deployed version; updating this one file is safe."
             else
-              echo "::error::Remote participation-map.html differs from both the current and the previously deployed version. No overwrite performed."
-              exit 1
+              cp /tmp/live-map.html remote-participation-map.html
+              echo "map_state=review" >> "$GITHUB_OUTPUT"
+              echo "Remote map differs from known repository versions. Saved an inspection copy; no overwrite performed."
             fi
           elif [ "$ftp_code" = "550" ]; then
             echo "map_state=missing" >> "$GITHUB_OUTPUT"
@@ -79,6 +81,21 @@ jobs:
             echo "::error::Could not determine remote file state (FTP code $ftp_code; curl status $curl_status). No upload performed."
             exit 1
           fi
+
+      - name: Save current host file for review
+        if: steps.preflight.outputs.map_state == 'review'
+        uses: actions/upload-artifact@v4
+        with:
+          name: infinityfree-current-participation-map
+          path: remote-participation-map.html
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Stop safely for manual comparison
+        if: steps.preflight.outputs.map_state == 'review'
+        run: |
+          echo "::error::The host copy differs from known versions. It has been saved as an artifact for review. No host file was changed."
+          exit 1
 
       - name: Upload only participation-map.html
         if: steps.preflight.outputs.map_state == 'missing' || steps.preflight.outputs.map_state == 'previous'
