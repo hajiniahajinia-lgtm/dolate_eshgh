@@ -396,6 +396,10 @@ document.addEventListener("DOMContentLoaded", function() {
 <summary>👥 جوامع</summary>
 <div class="profile-communities-menu-content">
 <a href="create_community_page.php" class="community-create-link">➕ ایجاد جامعه</a>
+<!-- درخت ساختار همه جوامع؛ بسته به‌صورت پیش‌فرض برای صرفه‌جویی در فضا -->
+<div class="box">
+<button type="button" id="communityTreeToggle" class="tree-toggle" aria-expanded="false" aria-controls="communityTreePanel" onclick="toggleCommunityTree()">🌳 نمایش درخت جوامع</button>
+<div id="communityTreePanel" style="display:none">
 <!-- رأی‌گیری عمومی دربارهٔ جایگاه جوامع -->
 <div class="box" id="community-parent-voting">
 <details>
@@ -583,11 +587,6 @@ if ($is_descendant) continue;
 </div>
 </details>
 </div>
-
-<!-- درخت ساختار همه جوامع؛ بسته به‌صورت پیش‌فرض برای صرفه‌جویی در فضا -->
-<div class="box">
-<button type="button" id="communityTreeToggle" class="tree-toggle" aria-expanded="false" aria-controls="communityTreePanel" onclick="toggleCommunityTree()">🌳 نمایش درخت جوامع</button>
-<div id="communityTreePanel" style="display:none">
 <p style="font-size:13px;color:#667085;line-height:1.9">جوامع مستقل در سطح اصلی و جوامع زیرمجموعه در زیر جامعهٔ مادر نمایش داده می‌شوند. برای ورود به هر جامعه، روی نام آن بزنید.</p>
 <div class="communities-box">
 <?php
