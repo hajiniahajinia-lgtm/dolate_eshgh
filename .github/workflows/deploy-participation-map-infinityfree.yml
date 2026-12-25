@@ -1,0 +1,93 @@
+name: Publish visual participation map to InfinityFree
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-map:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Validate the local map
+        run: |
+          set -eu
+          test -s participation-map.html
+          grep -q 'نقشه مفهومی مشارکت در' participation-map.html
+          grep -q 'وزن تخصصی رأی' participation-map.html
+
+      - name: Verify FTP access and remote file state
+        id: preflight
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          set -eu
+          for name in FTP_SERVER FTP_USERNAME FTP_PASSWORD FTP_SERVER_DIR; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+
+          remote_dir="ftp://$FTP_SERVER${FTP_SERVER_DIR%/}/"
+          curl --fail --show-error --silent --ftp-pasv --list-only \
+            --user "$FTP_USERNAME:$FTP_PASSWORD" "$remote_dir" > /tmp/remote-list.txt
+
+          set +e
+          ftp_code=$(curl --show-error --silent --ftp-pasv \
+            --user "$FTP_USERNAME:$FTP_PASSWORD" \
+            --output /tmp/live-map.html \
+            --write-out "%{response_code}" \
+            "${remote_dir}participation-map.html")
+          curl_status=$?
+          set -e
+
+          if [ "$curl_status" -eq 0 ]; then
+            if cmp -s participation-map.html /tmp/live-map.html; then
+              echo "map_state=identical" >> "$GITHUB_OUTPUT"
+              echo "Remote map already matches; no upload is needed."
+            else
+              echo "::error::A different participation-map.html already exists. No overwrite performed."
+              exit 1
+            fi
+          elif [ "$ftp_code" = "550" ]; then
+            echo "map_state=missing" >> "$GITHUB_OUTPUT"
+            echo "Remote map is absent; creating this one file is safe."
+          else
+            echo "::error::Could not determine remote file state (FTP code $ftp_code; curl status $curl_status). No upload performed."
+            exit 1
+          fi
+
+      - name: Upload only participation-map.html
+        if: steps.preflight.outputs.map_state == 'missing'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          set -eu
+          remote_file="ftp://$FTP_SERVER${FTP_SERVER_DIR%/}/participation-map.html"
+          curl --fail --show-error --silent --ftp-pasv \
+            --user "$FTP_USERNAME:$FTP_PASSWORD" \
+            --upload-file participation-map.html "$remote_file"
+
+          curl --fail --show-error --silent --ftp-pasv \
+            --user "$FTP_USERNAME:$FTP_PASSWORD" \
+            --output /tmp/verified-map.html "$remote_file"
+          cmp -s participation-map.html /tmp/verified-map.html
+          echo "Verified: only participation-map.html was uploaded and matches the repository."
+
+      - name: Confirm identical remote file
+        if: steps.preflight.outputs.map_state == 'identical'
+        run: echo "The remote file already matches the repository; no host file was changed."
