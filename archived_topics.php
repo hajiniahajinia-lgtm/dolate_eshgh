@@ -539,7 +539,7 @@ h1{margin:0 0 18px;font-size:22px;text-align:center}
 .member-name{display:block;color:#2065d1;font-weight:bold;cursor:default;}
 .member-profile{display:none;position:fixed;top:0;right:12px;width:260px;max-width:calc(100vw - 24px);max-height:60vh;overflow:auto;box-sizing:border-box;margin:0;padding:10px;background:#f4f8ff;border:1px solid #9bbbe0;border-radius:8px;color:#333;font-size:12px;line-height:1.9;white-space:normal;overflow-wrap:anywhere;box-shadow:0 5px 18px rgba(0,0,0,.2);z-index:99999;}
 .member-entry:hover .member-profile,.member-entry:focus-within .member-profile{display:block;}
-.members-dropdown:hover .members-list,.members-dropdown:focus-within .members-list{display:block;}
+.members-dropdown.is-open .members-list{display:block;}
 
 .community-tools-menu{position:relative;display:inline-block;margin:8px 0 12px;z-index:1200;}
 .community-tools-menu>summary{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;list-style:none;background:#2065d1;color:#fff;padding:10px 15px;border-radius:8px;font-weight:bold;font-size:14px;}
@@ -1240,5 +1240,31 @@ document.addEventListener('DOMContentLoaded',function(){
 })();
 </script>
 
+
+<script>
+(function(){
+  document.querySelectorAll('.members-dropdown').forEach(function(dropdown){
+    const button=dropdown.querySelector('.members-button');
+    const list=dropdown.querySelector('.members-list');
+    if(!button||!list)return;
+    button.setAttribute('type','button');
+    button.setAttribute('aria-expanded','false');
+    button.setAttribute('aria-haspopup','true');
+    function close(){dropdown.classList.remove('is-open');button.setAttribute('aria-expanded','false');}
+    button.addEventListener('click',function(event){
+      event.preventDefault();event.stopPropagation();
+      const opening=!dropdown.classList.contains('is-open');
+      document.querySelectorAll('.members-dropdown.is-open').forEach(function(other){
+        if(other!==dropdown){other.classList.remove('is-open');const b=other.querySelector('.members-button');if(b)b.setAttribute('aria-expanded','false');}
+      });
+      dropdown.classList.toggle('is-open',opening);
+      button.setAttribute('aria-expanded',opening?'true':'false');
+    });
+    dropdown.addEventListener('click',function(event){event.stopPropagation();});
+    document.addEventListener('click',function(event){if(!dropdown.contains(event.target))close();});
+    document.addEventListener('keydown',function(event){if(event.key==='Escape')close();});
+  });
+})();
+</script>
 </body>
 </html>
