@@ -648,6 +648,13 @@ document.addEventListener('DOMContentLoaded',function(){
       <a href="community_reports.php?community_id=<?= (int)$community['id'] ?>">🧭 گزارش‌های پیگیری و مشارکت</a>
       <a href="#community-duties-toggle" data-open-community-section="community-duties-toggle">🌱 پیشنهادها برای رویکرد و وظایف این جامعه</a>
       <a href="#community-hierarchy-toggle" data-open-community-section="community-hierarchy-toggle">🌐 جایگاه این جامعه</a>
+      <?php if ($is_community_member): ?>
+        <form method="post" action="leave_community.php" onsubmit="return confirm('آیا مطمئن هستید که می‌خواهید از عضویت این جامعه خارج شوید؟');" style="margin:0;">
+          <input type="hidden" name="community_id" value="<?= (int)$community['id'] ?>">
+          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($community_duty_csrf, ENT_QUOTES, 'UTF-8') ?>">
+          <button type="submit" style="display:block;width:100%;box-sizing:border-box;background:#c62828;color:#fff;padding:10px 12px;border:0;border-radius:7px;text-align:right;font-size:13px;font-weight:bold;cursor:pointer;">🚪 خروج از عضویت جامعه</button>
+        </form>
+      <?php endif; ?>
     </nav>
   </details>
   <div class="community-header-top" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -683,17 +690,7 @@ document.addEventListener('DOMContentLoaded',function(){
   }
   ?>
 
-  <?php if ($is_community_member): ?>
-    <form method="post" action="leave_community.php"
-          onsubmit="return confirm('آیا مطمئن هستید که می‌خواهید از عضویت این جامعه خارج شوید؟');"
-          style="margin:0 0 12px;text-align:right;">
-      <input type="hidden" name="community_id" value="<?= (int)$community['id'] ?>">
-      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($community_duty_csrf, ENT_QUOTES, 'UTF-8') ?>">
-      <button type="submit" style="display:inline-block;width:auto;background:#c62828;color:#fff;padding:9px 14px;border-radius:8px;font-weight:bold;font-size:14px;">
-        🚪 خروج از عضویت جامعه
-      </button>
-    </form>
-  <?php endif; ?>
+
 
   <?php
   $duty_proposals = [];
