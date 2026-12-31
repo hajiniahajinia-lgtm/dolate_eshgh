@@ -534,7 +534,7 @@ h1{margin:0 0 18px;font-size:22px;text-align:center}
 .community-duty-form textarea{width:100%;box-sizing:border-box;margin-top:5px;padding:8px;border:1px solid #c5cbd3;border-radius:6px;font:inherit;font-size:13px;background:#fff;}
 .members-dropdown{position:relative;display:inline-block;margin-top:8px;z-index:1100;}
 .members-button{background:#2065d1;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;}
-.members-list{display:none;position:absolute;top:100%;right:0;background:#fff;min-width:200px;max-height:220px;overflow-y:auto;border:1px solid #ccc;border-radius:8px;z-index:1101;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.14);}
+ .members-list{display:none;position:fixed;top:12px;left:12px;right:auto;width:min(320px,calc(100vw - 24px));min-width:0;max-width:calc(100vw - 24px);max-height:min(220px,calc(100vh - 24px));box-sizing:border-box;overflow-y:auto;overflow-x:hidden;background:#fff;border:1px solid #ccc;border-radius:8px;z-index:1101;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.14);}
 .member-entry{position:relative;padding:5px 4px;border-bottom:1px solid #eee;}
 .member-name{display:block;color:#2065d1;font-weight:bold;cursor:default;}
 .member-profile{display:none;position:fixed;top:0;right:12px;width:260px;max-width:calc(100vw - 24px);max-height:60vh;overflow:auto;box-sizing:border-box;margin:0;padding:10px;background:#f4f8ff;border:1px solid #9bbbe0;border-radius:8px;color:#333;font-size:12px;line-height:1.9;white-space:normal;overflow-wrap:anywhere;box-shadow:0 5px 18px rgba(0,0,0,.2);z-index:99999;}
@@ -1250,6 +1250,17 @@ document.addEventListener('DOMContentLoaded',function(){
     button.setAttribute('type','button');
     button.setAttribute('aria-expanded','false');
     button.setAttribute('aria-haspopup','true');
+    function placeList(){
+      const rect=button.getBoundingClientRect();
+      const width=Math.min(320,Math.max(0,window.innerWidth-24));
+      const left=Math.max(12,Math.min(rect.right-width,window.innerWidth-width-12));
+      const height=Math.min(220,Math.max(80,window.innerHeight-24));
+      const top=Math.max(12,Math.min(rect.bottom+4,window.innerHeight-height-12));
+      list.style.left=left+'px';
+      list.style.top=top+'px';
+      list.style.width=width+'px';
+      list.style.maxHeight=Math.max(80,window.innerHeight-top-12)+'px';
+    }
     function close(){dropdown.classList.remove('is-open');button.setAttribute('aria-expanded','false');}
     button.addEventListener('click',function(event){
       event.preventDefault();event.stopPropagation();
@@ -1257,12 +1268,15 @@ document.addEventListener('DOMContentLoaded',function(){
       document.querySelectorAll('.members-dropdown.is-open').forEach(function(other){
         if(other!==dropdown){other.classList.remove('is-open');const b=other.querySelector('.members-button');if(b)b.setAttribute('aria-expanded','false');}
       });
+      if(opening)placeList();
       dropdown.classList.toggle('is-open',opening);
       button.setAttribute('aria-expanded',opening?'true':'false');
     });
     dropdown.addEventListener('click',function(event){event.stopPropagation();});
     document.addEventListener('click',function(event){if(!dropdown.contains(event.target))close();});
     document.addEventListener('keydown',function(event){if(event.key==='Escape')close();});
+    window.addEventListener('resize',function(){if(dropdown.classList.contains('is-open'))placeList();});
+    window.addEventListener('scroll',function(){if(dropdown.classList.contains('is-open'))close();},true);
   });
 })();
 </script>
