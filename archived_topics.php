@@ -636,10 +636,18 @@ document.addEventListener('DOMContentLoaded',function(){
   <details class="community-quick-menu" id="communityToolsMenu">
     <summary aria-label="باز کردن منوی جامعه" title="منوی جامعه">☰</summary>
     <nav class="community-quick-menu-items" aria-label="دسترسی‌های جامعه">
+      <a href="community.php?id=47">📜 منشور بنیادین</a>
       <a href="finance.php?community_id=<?= (int)$community_id ?>">🏦 بانک مالی و اموال جامعه</a>
-      <a href="#community-duties-toggle" data-open-community-section="community-duties-toggle">🌱 پیشنهاد برای رویکردها و وظایف</a>
+      <a href="donations.php?community_id=<?= (int)$community_id ?>" style="background:#16845b;">🤝 کمک مالی به جامعه</a>
+      <a href="knowledge_library.php?community_id=<?= (int)$community_id ?>" style="background:#2874a6;">📚 کتابخانه دانش همین جامعه</a>
+      <a href="community_laws.php?community_id=<?= (int)$community_id ?>">⚖️ قوانین همین جامعه</a>
+      <?php if (!empty($community['parent_community_id'])): ?>
+        <a href="community_laws.php?community_id=<?= (int)$community['parent_community_id'] ?>">🏛️ قوانین جامعه بالا دستی</a>
+      <?php endif; ?>
+      <a href="community_stats.php?community_id=<?= (int)$community['id'] ?>">📊 آمار این جامعه</a>
+      <a href="community_reports.php?community_id=<?= (int)$community['id'] ?>">🧭 گزارش‌های پیگیری و مشارکت</a>
+      <a href="#community-duties-toggle" data-open-community-section="community-duties-toggle">🌱 پیشنهادها برای رویکرد و وظایف این جامعه</a>
       <a href="#community-hierarchy-toggle" data-open-community-section="community-hierarchy-toggle">🌐 جایگاه این جامعه</a>
-      <a href="community_stats.php?community_id=<?= (int)$community['id'] ?>">📊 گزارش آماری جامعه</a>
     </nav>
   </details>
   <div class="community-header-top" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -1234,20 +1242,6 @@ document.addEventListener('DOMContentLoaded',function(){
     });
 })();
 </script>
-<script>
-(function(){
-const actions=document.getElementById('communityMobileActions');if(!actions)return;
-const header=actions.closest('.community-header');
-const actionPlaceholder=document.createComment('community-mobile-actions-position');actions.parentNode.insertBefore(actionPlaceholder,actions);
-const backLink=document.querySelector('.community-header a[href="profile.php"]');
-const backWrap=backLink?backLink.parentElement:null;
-const leaveForm=document.querySelector('.community-header form[action="leave_community.php"]');
-const members=document.querySelector('.community-header .members-dropdown');
-const nodes=[backWrap,leaveForm,members].filter(Boolean),placeholders=new Map();
-nodes.forEach(node=>{const ph=document.createComment('community-action-position');node.parentNode.insertBefore(ph,node);placeholders.set(node,ph);});
-function arrange(){if(window.matchMedia('(max-width: 720px)').matches){nodes.forEach(node=>actions.appendChild(node));header.appendChild(actions);}else{if(actionPlaceholder.parentNode)actionPlaceholder.parentNode.insertBefore(actions,actionPlaceholder);nodes.forEach(node=>{const ph=placeholders.get(node);if(ph&&ph.parentNode)ph.parentNode.insertBefore(node,ph);});}}
-arrange();window.addEventListener('resize',arrange);
-})();
-</script>
+
 </body>
 </html>
