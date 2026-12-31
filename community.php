@@ -2528,19 +2528,16 @@ el.addEventListener('mouseleave', function(){
   if (menu && leaveForm) menu.appendChild(leaveForm);
 })();
 
-// سرچ و مشاهده اعضا در یک ردیف انتهایی سربرگ، روبه‌روی یکدیگر قرار می‌گیرند.
+// انتقال قطعی دکمهٔ «سرچ در این جامعه» به داخل منوی سه‌خطی.
 (function(){
   const header = document.querySelector('.community-header');
   if (!header) return;
+  const menu = header.querySelector('.community-quick-menu-items');
   const search = header.querySelector('.community-search-button');
-  const members = header.querySelector('.members-dropdown');
-  if (!search || !members) return;
-  const actions = document.createElement('div');
-  actions.className = 'community-header-bottom-actions';
-  actions.setAttribute('aria-label', 'جست‌وجو و اعضای جامعه');
-  header.appendChild(actions);
-  actions.appendChild(search);
-  actions.appendChild(members);
+  if (!menu || !search) return;
+  menu.insertBefore(search, menu.firstChild);
+  const oldActions = header.querySelector('.community-header-bottom-actions');
+  if (oldActions && !oldActions.children.length) oldActions.remove();
   const mobileActions = document.getElementById('communityMobileActions');
   if (mobileActions) mobileActions.remove();
 })();
