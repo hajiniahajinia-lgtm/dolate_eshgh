@@ -60,6 +60,7 @@ session_regenerate_id(true);
 $_SESSION['user_id'] = $guest_user_id;
 $_SESSION['username'] = $guest_username;
 $_SESSION['is_guest'] = true;
+$_SESSION['guest_phone'] = $guest_phone;
 
 header('Location: profile.php');
 exit;
