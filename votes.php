@@ -1915,7 +1915,7 @@ arrange();window.addEventListener('resize',arrange);
     document.addEventListener('click',function(event){if(!dropdown.contains(event.target))close();});
     document.addEventListener('keydown',function(event){if(event.key==='Escape')close();});
     window.addEventListener('resize',function(){if(dropdown.classList.contains('is-open'))placeList();});
-    window.addEventListener('scroll',function(){if(dropdown.classList.contains('is-open'))close();},true);
+    // Keep the dropdown open while scrolling its member list.
   });
 })();
 </script>
