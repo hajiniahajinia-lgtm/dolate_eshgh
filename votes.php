@@ -1960,3 +1960,4 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 </body>
 </html>
+<?php /* Deployment trigger: votes hamburger leave-action placement. */ ?>
