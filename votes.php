@@ -1949,5 +1949,14 @@ arrange();window.addEventListener('resize',arrange);
   });
 })();
 </script>
+<script>
+// دکمه خروج از عضویت، در صورت وجود، همیشه داخل منوی سه‌خطی قرار می‌گیرد.
+document.addEventListener('DOMContentLoaded', function () {
+  const header = document.querySelector('.community-header');
+  const menu = header && header.querySelector('.community-quick-menu-items');
+  const leaveForm = header && header.querySelector('form[action="leave_community.php"]');
+  if (menu && leaveForm && !menu.contains(leaveForm)) menu.appendChild(leaveForm);
+});
+</script>
 </body>
 </html>
