@@ -2655,5 +2655,23 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 })();
 </script>
+
+<script>
+// بستن منوی سه‌خطی با لمس هر نقطه‌ای بیرون از خود منو؛ لمس داخل منو آن را باز نگه می‌دارد.
+(function(){
+  const menu = document.querySelector('.community-quick-menu');
+  if (!menu) return;
+  document.addEventListener('pointerdown', function(event){
+    if (menu.open && !menu.contains(event.target)) {
+      menu.open = false;
+    }
+  }, true);
+  document.addEventListener('keydown', function(event){
+    if (event.key === 'Escape' && menu.open) {
+      menu.open = false;
+    }
+  });
+})();
+</script>
 </body>
 </html>
