@@ -1832,7 +1832,7 @@ const backLink=document.querySelector('.community-header a[href="profile.php"]')
 const backWrap=backLink?backLink.parentElement:null;
 const leaveForm=document.querySelector('.community-header form[action="leave_community.php"]');
 const members=document.querySelector('.community-header .members-dropdown');
-const nodes=[backWrap,leaveForm,members].filter(Boolean),placeholders=new Map();
+const nodes=[backWrap,members].filter(Boolean),placeholders=new Map();
 nodes.forEach(node=>{const ph=document.createComment('community-action-position');node.parentNode.insertBefore(ph,node);placeholders.set(node,ph);});
 function arrange(){if(window.matchMedia('(max-width: 720px)').matches){nodes.forEach(node=>actions.appendChild(node));header.appendChild(actions);}else{if(actionPlaceholder.parentNode)actionPlaceholder.parentNode.insertBefore(actions,actionPlaceholder);nodes.forEach(node=>{const ph=placeholders.get(node);if(ph&&ph.parentNode)ph.parentNode.insertBefore(node,ph);});}}
 arrange();window.addEventListener('resize',arrange);
