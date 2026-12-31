@@ -25,6 +25,7 @@ on:
       - community_reports.php
       - search.php
       - votes.php
+      - archived_topics.php
       - migration_apply.html
       - .github/workflows/deploy.yml
   workflow_dispatch:
