@@ -497,6 +497,18 @@ h1{margin:0 0 18px;font-size:22px;text-align:center}
 @media(max-width:900px){
     .columns {flex-direction: column;}
 }
+.community-header{position:relative;}
+.community-quick-menu{position:absolute;top:12px;left:14px;z-index:1200;direction:rtl;}
+.community-quick-menu>summary{width:40px;height:40px;display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;background:#fff;color:#2456a6;border:1px solid rgba(36,86,166,.25);border-radius:9px;box-shadow:0 2px 7px rgba(0,0,0,.12);font-size:25px;font-weight:bold;line-height:1;}
+.community-quick-menu>summary::-webkit-details-marker{display:none;}
+.community-quick-menu>summary::marker{content:"";}
+.community-quick-menu-items{position:absolute;top:46px;left:0;width:220px;max-width:calc(100vw - 52px);display:flex;flex-direction:column;gap:7px;padding:9px;background:#fff;border:1px solid #d5deea;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.18);}
+.community-quick-menu-items a{display:block;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:7px;color:#fff;text-align:right;font-size:13px;line-height:1.5;text-decoration:none;background:#2065d1;}
+.community-quick-menu-items a:nth-child(1){background:#147d64;}
+.community-quick-menu-items a:nth-child(2){background:#5b4b9a;}
+.community-quick-menu-items a:nth-child(3){background:#7652a5;}
+.community-quick-menu-items a:nth-child(4){background:#0099cc;}
+@media(max-width:520px){.community-quick-menu{top:10px;left:10px;}.community-quick-menu>summary{width:38px;height:38px;}.community-quick-menu-items{width:205px;}.community-header-top{padding-left:48px;}}
 .community-header{background:linear-gradient(125deg,#ff9fba 0%,#ffc878 20%,#b8e88a 40%,#91d8ff 60%,#b3a0ff 80%,#ff9bd4 100%);border-color:#e2dff0;text-align:right;}
 .finance-bank-toggle{display:block;width:100%;box-sizing:border-box;background:#147d64;color:#fff;border-radius:8px;padding:12px 14px;font-weight:bold;text-align:center;text-decoration:none;margin:8px 0 12px;}
 .community-mobile-actions{display:none;}
@@ -621,19 +633,18 @@ document.addEventListener('DOMContentLoaded',function(){
 <body>
 <div class="container">
   <div class="box community-header">
+  <details class="community-quick-menu" id="communityToolsMenu">
+    <summary aria-label="باز کردن منوی جامعه" title="منوی جامعه">☰</summary>
+    <nav class="community-quick-menu-items" aria-label="دسترسی‌های جامعه">
+      <a href="finance.php?community_id=<?= (int)$community_id ?>">🏦 بانک مالی و اموال جامعه</a>
+      <a href="#community-duties-toggle" data-open-community-section="community-duties-toggle">🌱 پیشنهاد برای رویکردها و وظایف</a>
+      <a href="#community-hierarchy-toggle" data-open-community-section="community-hierarchy-toggle">🌐 جایگاه این جامعه</a>
+      <a href="community_stats.php?community_id=<?= (int)$community['id'] ?>">📊 گزارش آماری جامعه</a>
+    </nav>
+  </details>
   <div class="community-header-top" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
     <h2 style="margin:0;flex:1 1 auto;min-width:0;"><?=htmlspecialchars($community['name'])?></h2>
   </div>
-  <div class="community-mobile-actions" id="communityMobileActions" aria-label="دسترسی‌های جامعه"></div>
-  <details class="community-tools-menu" id="communityToolsMenu">
-    <summary aria-label="باز کردن منوی دسترسی‌های جامعه">☰ دسترسی‌های جامعه</summary>
-    <div class="community-tools-menu-list">
-      <a href="finance.php?community_id=<?= (int)$community_id ?>">🏦 بانک مالی و اموال جامعه</a>
-      <button type="button" data-open-community-section="community-duties-toggle">🌱 پیشنهاد برای رویکردها و وظایف</button>
-      <button type="button" data-open-community-section="community-hierarchy-toggle">🌐 جایگاه این جامعه</button>
-      <a href="community_stats.php?community_id=<?= (int)$community['id'] ?>">📊 گزارش آماری جامعه</a>
-    </div>
-  </details>
   <div style="margin:0 0 12px;text-align:right;">
     <a href="profile.php" style="display:inline-block;background:#2065d1;color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-weight:bold;font-size:14px;">↩ بازگشت به پروفایل</a>
   </div>
