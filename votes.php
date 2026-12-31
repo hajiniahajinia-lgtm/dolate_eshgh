@@ -583,8 +583,19 @@ if ($rank_stmt) {
         $community_ranks[$rank_row['user_id']] = $rank;
     }
 }
+// شناسهٔ جامعهٔ منشور بنیادین برای لینک منوی سه‌خطی
+$charter_community_id = 0;
+$charter_lookup = $conn->prepare("SELECT id FROM communities WHERE name = ? ORDER BY id ASC LIMIT 1");
+if ($charter_lookup) {
+    $charter_name = 'منشور بنیادین';
+    $charter_lookup->bind_param("s", $charter_name);
+    if ($charter_lookup->execute()) {
+        $charter_row = $charter_lookup->get_result()->fetch_assoc();
+        $charter_community_id = (int)($charter_row['id'] ?? 0);
+    }
+    $charter_lookup->close();
+}
 ?>
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -879,14 +890,24 @@ body{
 .member-entry:hover .member-profile,.member-entry:focus-within .member-profile{display:block;}
 .members-dropdown.is-open .members-list{display:block;}
 
-.community-tools-menu{position:relative;display:inline-block;margin:8px 0 12px;z-index:1200;}
-.community-tools-menu>summary{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;list-style:none;background:#2065d1;color:#fff;padding:10px 15px;border-radius:8px;font-weight:bold;font-size:14px;}
-.community-tools-menu>summary::-webkit-details-marker{display:none;}
-.community-tools-menu-list{display:none;position:absolute;top:calc(100% + 5px);right:0;min-width:245px;max-width:calc(100vw - 32px);padding:7px;background:#fff;border:1px solid #d5dce7;border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.16);flex-direction:column;gap:5px;z-index:1201;}
-.community-tools-menu[open]>.community-tools-menu-list{display:flex;}
-.community-tools-menu-list>a,.community-tools-menu-list>button{display:block;width:100%;box-sizing:border-box;padding:10px 11px;border:0;border-radius:6px;background:#f3f6fb;color:#23436d;text-decoration:none;text-align:right;font:inherit;font-size:13px;cursor:pointer;}
-.community-tools-menu-list>a:hover,.community-tools-menu-list>button:hover{background:#e5eefb;}
-.community-tools-managed>summary{display:none!important;}
+.community-quick-menu{position:absolute;top:12px;left:14px;z-index:1200;direction:rtl;}
+.community-quick-menu>summary{width:40px;height:40px;display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;background:#fff;color:#2456a6;border:1px solid rgba(36,86,166,.25);border-radius:9px;box-shadow:0 2px 7px rgba(0,0,0,.12);font-size:25px;font-weight:bold;line-height:1;}
+.community-quick-menu>summary::-webkit-details-marker{display:none;}
+.community-quick-menu>summary::marker{content:"";}
+.community-quick-menu-items{position:absolute;top:46px;left:0;width:220px;max-width:calc(100vw - 52px);display:flex;flex-direction:column;gap:7px;padding:9px;background:#fff;border:1px solid #d5deea;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.18);}
+.community-quick-menu-items a{display:block;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:7px;color:#fff;text-align:right;font-size:13px;line-height:1.5;}
+.community-quick-menu-items a:nth-child(1){background:#147d64;}
+.community-quick-menu-items a:nth-child(2){background:#5b4b9a;}
+.community-quick-menu-items a:nth-child(3){background:#7652a5;}
+.community-quick-menu-items a:nth-child(4){background:#0099cc;}
+.community-quick-menu-items a:nth-child(5){background:#795548;}
+.community-quick-menu-items>a:nth-of-type(n+6){background:#2065d1;color:#fff;}
+.community-quick-menu-items>div,.community-quick-menu-items>form{display:block;width:100%;box-sizing:border-box;margin:0!important;text-align:right!important;}
+.community-quick-menu-items>div a{background:#2065d1;}
+.community-quick-menu-items>form button{display:block;width:100%!important;margin:0!important;background:#c62828;color:#fff;padding:10px 12px;border:0;border-radius:7px;text-align:right;font:inherit;font-size:13px;line-height:1.5;cursor:pointer;}
+.community-quick-menu-items #community-member-removal-toggle{display:block;width:100%;box-sizing:border-box;margin:0!important;padding:0!important;}
+.community-quick-menu-items #community-member-removal-toggle>summary{display:block;box-sizing:border-box;width:100%;padding:10px 12px!important;border-radius:7px!important;font-size:13px;line-height:1.5;}
+.community-quick-menu-items #community-member-removal-toggle>div{padding:10px!important;max-height:65vh;overflow-y:auto;}
 
 @media(max-width:720px){.member-profile{left:12px;right:12px;transform:none;top:12px;width:auto;max-width:none;}.community-header{border-radius:14px;}.community-mobile-actions{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;width:100%;margin:8px 0 12px;}.community-mobile-actions>*{flex:1 1 0;min-width:0;max-width:33.333%;margin:0!important;text-align:center!important;}.community-mobile-actions a,.community-mobile-actions form button,.community-mobile-actions .members-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;box-sizing:border-box;padding:7px 3px!important;font-size:10px!important;line-height:1.35;white-space:normal;margin:0!important;}.community-mobile-actions form{display:flex;align-items:center;min-width:0;}.community-mobile-actions .members-dropdown{display:flex;align-items:stretch;min-width:0;}.community-duty-item{align-items:flex-start;flex-direction:column;}.community-duty-vote-form{align-self:flex-start;}}
 </style>
@@ -900,14 +921,20 @@ body{
     <a href="search.php" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#1769aa;color:#fff;text-decoration:none;padding:9px 13px;border-radius:8px;font-size:13px;font-weight:bold;white-space:nowrap;box-sizing:border-box;">🔎 سرچ</a>
   </div>
   <div class="community-mobile-actions" id="communityMobileActions" aria-label="دسترسی‌های جامعه"></div>
-  <details class="community-tools-menu" id="communityToolsMenu">
-    <summary aria-label="باز کردن منوی دسترسی‌های جامعه">☰ دسترسی‌های جامعه</summary>
-    <div class="community-tools-menu-list">
-      <a href="finance.php?community_id=<?= (int)$community_id ?>">🏦 بانک مالی و اموال جامعه</a>
-      <button type="button" data-open-community-section="community-duties-toggle">🌱 پیشنهاد برای رویکردها و وظایف</button>
-      <button type="button" data-open-community-section="community-hierarchy-toggle">🌐 جایگاه این جامعه</button>
-      <a href="community_stats.php?community_id=<?= (int)$community['id'] ?>">📊 گزارش آماری جامعه</a>
-    </div>
+  <details class="community-quick-menu">
+    <summary aria-label="باز کردن منوی جامعه" title="منوی جامعه">☰</summary>
+    <nav class="community-quick-menu-items" aria-label="دسترسی‌های جامعه">
+      <a href="community.php?id="<?=<?= (int)$charter_community_id ?>">📜 منشور بنیادین</a>
+      <a href="finance.php?community_id="<?=<?= (int)$community_id ?>">🏦 بانک مالی و اموال جامعه</a>
+      <a href="donations.php?community_id="<?=<?= (int)$community_id ?>" style="background:#16845b;">🤝 کمک مالی به جامعه</a>
+      <a href="knowledge_library.php?community_id="<?=<?= (int)$community_id ?>" style="background:#2874a6;">📚 کتابخانه دانش همین جامعه</a>
+      <a href="community_laws.php?community_id="<?=<?= (int)$community_id ?>">⚖️ قوانین همین جامعه</a>
+      <?php if (!empty($community['parent_community_id'])): ?>
+        <a href="community_laws.php?community_id="<?=<?= (int)$community['parent_community_id'] ?>">🏛️ قوانین جامعه بالا دستی</a>
+      <?php endif; ?>
+      <a href="community_stats.php?community_id="<?=<?= (int)$community['id'] ?>">📊 آمار این جامعه</a>
+      <a href="community_reports.php?community_id="<?=<?= (int)$community['id'] ?>">🧭 گزارش‌های پیگیری و مشارکت</a>
+    </nav>
   </details>
   <div style="margin:0 0 12px;text-align:right;">
     <a href="profile.php" style="display:inline-block;background:#2065d1;color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-weight:bold;font-size:14px;">↩ بازگشت به پروفایل</a>
@@ -1777,20 +1804,23 @@ window.addEventListener('resize', setupIdeaReadMore);
 </script>
 <script>
 (function(){
-    const menu=document.getElementById('communityToolsMenu');
-    if(!menu)return;
-    menu.querySelectorAll('[data-open-community-section]').forEach(function(button){
-        button.addEventListener('click',function(){
-            const target=document.getElementById(button.dataset.openCommunitySection);
-            if(!target)return;
-            target.open=true;
-            menu.open=false;
-            target.scrollIntoView({behavior:'smooth',block:'start'});
-        });
-    });
-    document.addEventListener('click',function(event){
-        if(menu.open&&!menu.contains(event.target))menu.open=false;
-    });
+  const header=document.querySelector('.community-header');
+  if(!header)return;
+  const menu=header.querySelector('.community-quick-menu-items');
+  if(!menu)return;
+  const duties=document.getElementById('community-duties-toggle');
+  const hierarchy=document.getElementById('community-hierarchy-toggle');
+  if(duties)menu.appendChild(duties);
+  if(hierarchy)menu.appendChild(hierarchy);
+  const backLink=header.querySelector('a[href="profile.php"]');
+  const backWrap=backLink?backLink.parentElement:null;
+  const leaveForm=header.querySelector('form[action="leave_community.php"]');
+  if(backWrap)menu.appendChild(backWrap);
+  if(leaveForm)menu.appendChild(leaveForm);
+  document.addEventListener('click',function(event){
+    const details=header.querySelector('.community-quick-menu');
+    if(details&&details.open&&!details.contains(event.target))details.open=false;
+  });
 })();
 </script>
 <script>
