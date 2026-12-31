@@ -527,6 +527,16 @@ h1{margin:0 0 18px;font-size:22px;text-align:center}
 .member-profile{display:none;position:fixed;top:0;right:12px;width:260px;max-width:calc(100vw - 24px);max-height:60vh;overflow:auto;box-sizing:border-box;margin:0;padding:10px;background:#f4f8ff;border:1px solid #9bbbe0;border-radius:8px;color:#333;font-size:12px;line-height:1.9;white-space:normal;overflow-wrap:anywhere;box-shadow:0 5px 18px rgba(0,0,0,.2);z-index:99999;}
 .member-entry:hover .member-profile,.member-entry:focus-within .member-profile{display:block;}
 .members-dropdown:hover .members-list,.members-dropdown:focus-within .members-list{display:block;}
+
+.community-tools-menu{position:relative;display:inline-block;margin:8px 0 12px;z-index:1200;}
+.community-tools-menu>summary{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;list-style:none;background:#2065d1;color:#fff;padding:10px 15px;border-radius:8px;font-weight:bold;font-size:14px;}
+.community-tools-menu>summary::-webkit-details-marker{display:none;}
+.community-tools-menu-list{display:none;position:absolute;top:calc(100% + 5px);right:0;min-width:245px;max-width:calc(100vw - 32px);padding:7px;background:#fff;border:1px solid #d5dce7;border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.16);flex-direction:column;gap:5px;z-index:1201;}
+.community-tools-menu[open]>.community-tools-menu-list{display:flex;}
+.community-tools-menu-list>a,.community-tools-menu-list>button{display:block;width:100%;box-sizing:border-box;padding:10px 11px;border:0;border-radius:6px;background:#f3f6fb;color:#23436d;text-decoration:none;text-align:right;font:inherit;font-size:13px;cursor:pointer;}
+.community-tools-menu-list>a:hover,.community-tools-menu-list>button:hover{background:#e5eefb;}
+.community-tools-managed>summary{display:none!important;}
+
 @media(max-width:720px){.topic-navigation-buttons{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:6px!important;width:100%;}.topic-navigation-buttons>a{flex:1 1 0!important;min-width:0!important;width:50%;padding:9px 4px!important;font-size:12px!important;line-height:1.4!important;overflow-wrap:anywhere;white-space:normal;text-align:center;}
 .community-header{border-radius:14px;}.community-mobile-actions{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;width:100%;margin:8px 0 12px;}.community-mobile-actions>*{flex:1 1 0;min-width:0;max-width:33.333%;margin:0!important;text-align:center!important;}.community-mobile-actions a,.community-mobile-actions form button,.community-mobile-actions .members-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;box-sizing:border-box;padding:7px 3px!important;font-size:10px!important;line-height:1.35;white-space:normal;margin:0!important;}.community-mobile-actions form{display:flex;align-items:center;min-width:0;}.community-mobile-actions .members-dropdown{display:flex;align-items:stretch;min-width:0;}.community-duty-item{align-items:flex-start;flex-direction:column;}.community-duty-vote-form{align-self:flex-start;}}
 
@@ -612,10 +622,17 @@ document.addEventListener('DOMContentLoaded',function(){
   <div class="box community-header">
   <div class="community-header-top" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
     <h2 style="margin:0;flex:1 1 auto;min-width:0;"><?=htmlspecialchars($community['name'])?></h2>
-    <a href="community_stats.php?community_id=<?= (int)$community['id'] ?>" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#0099cc;color:#fff;text-decoration:none;padding:9px 13px;border-radius:8px;font-size:13px;font-weight:bold;white-space:nowrap;box-sizing:border-box;">📊 گزارش آماری جامعه</a>
   </div>
   <div class="community-mobile-actions" id="communityMobileActions" aria-label="دسترسی‌های جامعه"></div>
-  <a class="finance-bank-toggle" href="finance.php?community_id=<?= (int)$community_id ?>">🏦 بانک مالی و اموال جامعه</a>
+  <details class="community-tools-menu" id="communityToolsMenu">
+    <summary aria-label="باز کردن منوی دسترسی‌های جامعه">☰ دسترسی‌های جامعه</summary>
+    <div class="community-tools-menu-list">
+      <a href="finance.php?community_id=<?= (int)$community_id ?>">🏦 بانک مالی و اموال جامعه</a>
+      <button type="button" data-open-community-section="community-duties-toggle">🌱 پیشنهاد برای رویکردها و وظایف</button>
+      <button type="button" data-open-community-section="community-hierarchy-toggle">🌐 جایگاه این جامعه</button>
+      <a href="community_stats.php?community_id=<?= (int)$community['id'] ?>">📊 گزارش آماری جامعه</a>
+    </div>
+  </details>
   <div style="margin:0 0 12px;text-align:right;">
     <a href="profile.php" style="display:inline-block;background:#2065d1;color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-weight:bold;font-size:14px;">↩ بازگشت به پروفایل</a>
   </div>
@@ -699,7 +716,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <?php endif; ?>
     </span>
   </p>
-  <details class="community-duties-toggle">
+  <details class="community-duties-toggle community-tools-managed" id="community-duties-toggle">
     <summary>پیشنهاد برای رویکردها و وظایف</summary>
     <div class="community-duties" id="community-duties">
     <h3>🌱 وظایف و رویکردها</h3>
@@ -799,7 +816,7 @@ document.addEventListener('DOMContentLoaded',function(){
   }
   $hierarchy_status = $_GET['hierarchy_status'] ?? '';
   ?>
-  <details id="community-hierarchy-toggle" style="margin:14px 0;">
+  <details id="community-hierarchy-toggle" class="community-tools-managed" style="margin:14px 0;">
     <summary style="display:block;cursor:pointer;background:#2065d1;color:#fff;padding:10px 14px;border-radius:8px;text-align:center;font-weight:bold;list-style:none;">🌐 جایگاه این جامعه (نمایش درخت)</summary>
   <section id="community-hierarchy" style="margin:14px 0;padding:12px;background:rgba(255,255,255,.82);border:1px solid #d9dfe8;border-radius:9px;text-align:right;">
     <h3 style="margin:0 0 7px;">🌐 جایگاه این جامعه</h3>
@@ -1187,6 +1204,24 @@ document.addEventListener('DOMContentLoaded',function(){
     </div>
   </div>
 </div>
+<script>
+(function(){
+    const menu=document.getElementById('communityToolsMenu');
+    if(!menu)return;
+    menu.querySelectorAll('[data-open-community-section]').forEach(function(button){
+        button.addEventListener('click',function(){
+            const target=document.getElementById(button.dataset.openCommunitySection);
+            if(!target)return;
+            target.open=true;
+            menu.open=false;
+            target.scrollIntoView({behavior:'smooth',block:'start'});
+        });
+    });
+    document.addEventListener('click',function(event){
+        if(menu.open&&!menu.contains(event.target))menu.open=false;
+    });
+})();
+</script>
 <script>
 (function(){
 const actions=document.getElementById('communityMobileActions');if(!actions)return;
